@@ -1,0 +1,6 @@
+{
+  "name": "種子鑄造廠｜Seed Foundry",
+  "description": "給創作者使用的純前端專家級拉霸靈感生產器與 AI 協議編譯器，內建五大概念引擎、專家視聽公式、反陳腔濫調憲法與零成本詞庫補貨系統。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
