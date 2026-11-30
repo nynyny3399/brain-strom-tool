@@ -1,235 +1,375 @@
 import React, { useState } from 'react';
 import {
-  BookOpen,
+  Brain,
   Check,
   ChevronDown,
   ChevronUp,
   Copy,
-  FileCode2,
-  Layers,
+  Info,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
-import { CompiledPromptResult, InteractionMode, MediaMode } from '../types/foundry';
-import { INTERACTION_MODE_META, MEDIA_MODE_META } from '../data/engines';
+import {
+  CompiledPromptResult,
+  ShortPromptLangMode,
+  ShortPromptResult,
+  ShortPromptStyleMode,
+} from '../types/foundry';
 
 interface PromptPreviewPanelProps {
   compiled: CompiledPromptResult;
-  mediaMode: MediaMode;
-  interactionMode: InteractionMode;
-  totalWordbankCount: number;
-  onOpenWordbank: () => void;
-}
-
-async function copyTextWithFallback(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fallback below
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
+  shortPrompt: ShortPromptResult;
+  shortPromptLangMode: ShortPromptLangMode;
+  onChangeShortPromptLangMode: (mode: ShortPromptLangMode) => void;
+  shortPromptStyleMode: ShortPromptStyleMode;
+  onChangeShortPromptStyleMode: (mode: ShortPromptStyleMode) => void;
+  contextBadges: string[];
 }
 
 export const PromptPreviewPanel: React.FC<PromptPreviewPanelProps> = ({
   compiled,
-  mediaMode,
-  interactionMode,
-  totalWordbankCount,
-  onOpenWordbank,
+  shortPrompt,
+  shortPromptLangMode,
+  onChangeShortPromptLangMode,
+  shortPromptStyleMode,
+  onChangeShortPromptStyleMode,
+  contextBadges,
 }) => {
-  const [viewMode, setViewMode] = useState<'structured' | 'raw'>('structured');
-  const [copied, setCopied] = useState(false);
-  const [collapsedBlocks, setCollapsedBlocks] = useState<Record<string, boolean>>({});
+  const [activeTab, setActiveTab] = useState<'protocol' | 'short'>('protocol');
+  const [copiedProtocol, setCopiedProtocol] = useState(false);
+  const [copiedShort, setCopiedShort] = useState(false);
+  const [expandedBlocks, setExpandedBlocks] = useState<Record<string, boolean>>({
+    seed: true,
+    constitution: false,
+    framework: true,
+    protocol: true,
+  });
 
-  const activeMedia = MEDIA_MODE_META.find((m) => m.id === mediaMode);
-  const activeInteraction = INTERACTION_MODE_META.find(
-    (m) => m.id === interactionMode
-  );
+  const copyText = async (text: string, which: 'protocol' | 'short') => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
 
-  const handleCopy = async () => {
-    const ok = await copyTextWithFallback(compiled.fullText);
-    if (ok) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+    if (which === 'protocol') {
+      setCopiedProtocol(true);
+      window.setTimeout(() => setCopiedProtocol(false), 2000);
+    } else {
+      setCopiedShort(true);
+      window.setTimeout(() => setCopiedShort(false), 2000);
     }
   };
 
   const toggleBlock = (id: string) => {
-    setCollapsedBlocks((prev) => ({ ...prev, [id]: !prev[id] }));
+    setExpandedBlocks((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const expandAll = () => {
+    const next: Record<string, boolean> = {};
+    for (const b of compiled.blocks) next[b.id] = true;
+    setExpandedBlocks(next);
+  };
+
+  const collapseAll = () => {
+    const next: Record<string, boolean> = {};
+    for (const b of compiled.blocks) next[b.id] = b.id === 'seed';
+    setExpandedBlocks(next);
   };
 
   return (
-    <aside className="lg:sticky lg:top-5 flex flex-col rounded-2xl border border-zinc-200 bg-white lg:max-h-[calc(100vh-2.5rem)] overflow-hidden">
-      {/* Header with Wordbank button on top-right */}
-      <div className="flex items-start justify-between gap-3 border-b border-zinc-200/80 px-5 py-4">
-        <div className="min-w-0">
-          <h2 className="text-base font-bold tracking-tight text-zinc-900">
-            即時 AI 協議預覽
-          </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-500">
-            <span>
-              {activeMedia?.icon} {activeMedia?.shortTitle}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{activeInteraction?.code}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
-              {compiled.fullText.length.toLocaleString()} 字
-            </span>
+    <aside className="rounded-2xl border-2 border-slate-300 border-t-4 border-t-slate-800 bg-white shadow-sm overflow-hidden">
+      {/* Header & Dual Output Tabs */}
+      <div className="border-b-2 border-slate-200 bg-slate-50 px-4 pt-4 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 className="text-sm font-extrabold tracking-tight text-slate-900">
+              即時雙軌編譯輸出台
+            </h2>
+            <p className="text-[11px] text-slate-600">
+              左側任何抽卡、手改或模式切換皆即時編譯（私密 note 嚴格過濾）
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {contextBadges.map((badge) => (
+              <span
+                key={badge}
+                className="inline-flex items-center rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700"
+              >
+                {badge}
+              </span>
+            ))}
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenWordbank}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20"
-        >
-          <BookOpen className="h-3.5 w-3.5 shrink-0" />
-          <span>詞庫管理／補貨</span>
-          <span className="text-zinc-400 font-normal tabular-nums">
-            ({totalWordbankCount})
-          </span>
-        </button>
-      </div>
-
-      {/* Primary Copy CTA + View Mode Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-zinc-100 bg-zinc-50/70 px-5 py-3">
-        <button
-          type="button"
-          onClick={handleCopy}
-          className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-zinc-900 ${
-            copied
-              ? 'bg-emerald-600 text-white'
-              : 'bg-zinc-900 text-white hover:bg-zinc-800 active:scale-[0.99]'
-          }`}
-        >
-          {copied ? (
-            <>
-              <Check className="h-4 w-4 shrink-0" />
-              <span>已複製協議 Prompt！</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-4 w-4 shrink-0" />
-              <span>一鍵複製協議 Prompt</span>
-            </>
-          )}
-        </button>
-
-        <div
-          role="tablist"
-          aria-label="預覽模式切換"
-          className="inline-flex items-center rounded-lg bg-zinc-200/70 p-0.5"
-        >
+        {/* Tab Switcher */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            role="tab"
-            aria-selected={viewMode === 'structured'}
-            onClick={() => setViewMode('structured')}
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              viewMode === 'structured'
-                ? 'bg-white text-zinc-900 shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-900'
+            onClick={() => setActiveTab('protocol')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all ${
+              activeTab === 'protocol'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
             }`}
           >
-            <Layers className="h-3.5 w-3.5 shrink-0" />
-            <span>結構預覽</span>
+            <Brain className="h-4 w-4 shrink-0" />
+            <span>🧠 深度推演協議</span>
           </button>
+
           <button
             type="button"
-            role="tab"
-            aria-selected={viewMode === 'raw'}
-            onClick={() => setViewMode('raw')}
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              viewMode === 'raw'
-                ? 'bg-white text-zinc-900 shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-900'
+            onClick={() => setActiveTab('short')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all ${
+              activeTab === 'short'
+                ? 'bg-teal-700 text-white shadow-xs'
+                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
             }`}
           >
-            <FileCode2 className="h-3.5 w-3.5 shrink-0" />
-            <span>純文字</span>
+            <Zap className="h-4 w-4 shrink-0" />
+            <span>⚡ 一鍵直出短 Prompt</span>
           </button>
         </div>
       </div>
 
-      {/* Scrollable Prompt Content */}
-      <div className="foundry-scroll flex-1 overflow-y-auto px-5 py-4">
-        {viewMode === 'structured' ? (
-          <div className="divide-y divide-zinc-200/80">
+      {/* TAB 1: 深度推演協議 */}
+      {activeTab === 'protocol' && (
+        <div className="p-4 space-y-3.5">
+          {/* Primary Copy CTA */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => copyText(compiled.fullText, 'protocol')}
+              className={`flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold transition-all ${
+                copiedProtocol
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.99]'
+              }`}
+            >
+              {copiedProtocol ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  <span>已複製完整深度推演協議！可直接貼給 AI</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  <span>複製完整深度推演協議</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] text-slate-600 px-0.5">
+            <span className="tabular-nums font-medium">
+              共 {compiled.blocks.length} 大區塊 · {compiled.fullText.length.toLocaleString()} 字
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={expandAll}
+                className="font-bold text-slate-700 hover:text-slate-950 underline underline-offset-2"
+              >
+                全部展開
+              </button>
+              <span className="text-slate-300">|</span>
+              <button
+                type="button"
+                onClick={collapseAll}
+                className="font-bold text-slate-700 hover:text-slate-950 underline underline-offset-2"
+              >
+                精簡收合
+              </button>
+            </div>
+          </div>
+
+          {/* 4 Compiled Blocks */}
+          <div className="foundry-scroll max-h-[calc(100vh-300px)] space-y-2.5 overflow-y-auto pr-1">
             {compiled.blocks.map((block, idx) => {
-              const isCollapsed = !!collapsedBlocks[block.id];
+              const isOpen = !!expandedBlocks[block.id];
               return (
-                <section
+                <div
                   key={block.id}
-                  className={idx === 0 ? 'pb-4' : 'py-4 last:pb-1'}
+                  className="rounded-xl border-2 border-slate-200 bg-slate-50/70 overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => toggleBlock(block.id)}
-                    className="group flex w-full items-start justify-between gap-2 text-left"
+                    className="flex w-full items-center justify-between gap-2 bg-white px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-bold tracking-tight text-zinc-900 group-hover:text-blue-700 transition-colors">
-                        {block.title}
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-slate-900 text-[10px] font-extrabold text-white shrink-0">
+                          {idx + 1}
+                        </span>
+                        <span className="text-xs font-extrabold text-slate-900 truncate">
+                          {block.title}
+                        </span>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-zinc-500">
+                      <p className="mt-0.5 pl-7 text-[11px] text-slate-600 truncate">
                         {block.subtitle}
-                      </div>
+                      </p>
                     </div>
-                    <span className="mt-0.5 rounded-md p-1 text-zinc-400 group-hover:bg-zinc-100 group-hover:text-zinc-700 transition-colors shrink-0">
-                      {isCollapsed ? (
-                        <ChevronDown className="h-4 w-4" />
-                      ) : (
-                        <ChevronUp className="h-4 w-4" />
-                      )}
-                    </span>
+                    {isOpen ? (
+                      <ChevronUp className="h-4 w-4 text-slate-500 shrink-0" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-slate-500 shrink-0" />
+                    )}
                   </button>
 
-                  {!isCollapsed && (
-                    <pre className="mt-2.5 whitespace-pre-wrap break-words font-mono text-[12.5px] leading-[1.7] text-zinc-700 bg-zinc-50/90 border border-zinc-200/70 rounded-xl p-3.5">
+                  {isOpen && (
+                    <pre className="border-t border-slate-200 bg-slate-50 px-3.5 py-3 font-mono text-[11.5px] leading-relaxed text-slate-800 whitespace-pre-wrap break-words">
                       {block.content}
                     </pre>
                   )}
-                </section>
+                </div>
               );
             })}
           </div>
-        ) : (
-          <pre className="whitespace-pre-wrap break-words font-mono text-[12.5px] leading-[1.7] text-zinc-800 bg-zinc-50 border border-zinc-200/80 rounded-xl p-4">
-            {compiled.fullText}
-          </pre>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Subtle Footer Usage Tip */}
-      <div className="border-t border-zinc-100 bg-zinc-50/60 px-5 py-2.5 text-[11px] text-zinc-500">
-        {interactionMode === 'interview' ? (
-          <span>
-            貼入任意 AI 聊天室後，AI 會先提出 2 個硬圓提案破冰；隨時輸入{' '}
-            <strong className="font-semibold text-zinc-800">拍板</strong>{' '}
-            即可直接編譯最終成品。
-          </span>
-        ) : (
-          <span>
-            貼入任意 AI 聊天室後，AI 將先自審打槍平庸點子，再直接輸出完整初版成品與 3 個升級方向。
-          </span>
-        )}
-      </div>
+      {/* TAB 2: 一鍵直出短 Prompt */}
+      {activeTab === 'short' && (
+        <div className="p-4 space-y-3.5">
+          {/* Style Mode Toggle: 純無字單一意境 vs 實驗與載體 */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onChangeShortPromptStyleMode('atmospheric_scene')}
+              className={`rounded-xl border-2 px-3 py-2 text-left transition-all ${
+                shortPromptStyleMode === 'atmospheric_scene'
+                  ? 'border-teal-700 bg-teal-700 text-white shadow-xs'
+                  : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-white'
+              }`}
+            >
+              <div className="text-xs font-extrabold">🌙 純無字單一意境</div>
+              <p
+                className={`mt-0.5 text-[10.5px] ${
+                  shortPromptStyleMode === 'atmospheric_scene'
+                    ? 'text-teal-100'
+                    : 'text-slate-500'
+                }`}
+              >
+                全幅完整構圖 · 嚴禁印出中文大字與切格
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                onChangeShortPromptStyleMode('experimental_collision')
+              }
+              className={`rounded-xl border-2 px-3 py-2 text-left transition-all ${
+                shortPromptStyleMode === 'experimental_collision'
+                  ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
+                  : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-white'
+              }`}
+            >
+              <div className="text-xs font-extrabold">🔥 實驗與載體</div>
+              <p
+                className={`mt-0.5 text-[10.5px] ${
+                  shortPromptStyleMode === 'experimental_collision'
+                    ? 'text-slate-300'
+                    : 'text-slate-500'
+                }`}
+              >
+                保留海報／標籤載體與分鏡構圖碰撞
+              </p>
+            </button>
+          </div>
+
+          {/* Tool Badge + Language Mode Toggle */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300 bg-slate-50 p-2.5">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="h-4 w-4 text-teal-700 shrink-0" />
+              <span className="text-xs font-extrabold text-slate-900">
+                語法適配：{shortPrompt.toolLabel}
+              </span>
+            </div>
+
+            <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+              <button
+                type="button"
+                onClick={() => onChangeShortPromptLangMode('mixed_zh_en')}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  shortPromptLangMode === 'mixed_zh_en'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                中英混排主體
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeShortPromptLangMode('en_only')}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  shortPromptLangMode === 'en_only'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                純英文視聽組裝
+              </button>
+            </div>
+          </div>
+
+          {shortPrompt.notice && (
+            <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>{shortPrompt.notice}</span>
+            </div>
+          )}
+
+          {/* Primary Copy Short Prompt CTA */}
+          <button
+            type="button"
+            onClick={() => copyText(shortPrompt.promptText, 'short')}
+            className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold transition-all ${
+              copiedShort
+                ? 'bg-emerald-600 text-white'
+                : 'bg-teal-700 text-white hover:bg-teal-800 active:scale-[0.99]'
+            }`}
+          >
+            {copiedShort ? (
+              <>
+                <Check className="h-4 w-4" />
+                <span>已複製直出短 Prompt！可直接貼去生圖</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                <span>複製直出短 Prompt（免經 LLM）</span>
+              </>
+            )}
+          </button>
+
+          <div className="rounded-xl border-2 border-slate-300 bg-slate-950 p-4 text-slate-100 shadow-inner">
+            <div className="mb-2 flex items-center justify-between border-b border-slate-800 pb-2 text-[11px] text-slate-400">
+              <span className="font-mono font-bold text-teal-400">
+                DIRECT IMAGE PROMPT
+              </span>
+              <span className="tabular-nums">
+                {shortPrompt.promptText.length} chars
+              </span>
+            </div>
+            <pre className="foundry-scroll max-h-[calc(100vh-390px)] overflow-y-auto font-mono text-xs leading-relaxed text-slate-100 whitespace-pre-wrap break-words">
+              {shortPrompt.promptText}
+            </pre>
+          </div>
+
+          <p className="text-[11px] leading-relaxed text-slate-600">
+            提示：此短 Prompt 免經聊天型 LLM 轉譯，直接依照「{shortPrompt.toolLabel}」結構規則組裝反寫實視覺參數（已自動套用正向媒材壓制，且絕不包含任何私密備忘 note）。
+          </p>
+        </div>
+      )}
     </aside>
   );
 };

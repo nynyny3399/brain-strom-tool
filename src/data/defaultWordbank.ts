@@ -423,105 +423,797 @@ export const DEFAULT_WORDBANK: WordbankData = {
   ],
 
   // =========================================================================
-  // 7. 專家級視聽公式 (Audiovisual 4 Slots)
+  // 7. 專家級視聽公式（V2.2 反寫實升級：新增感覺與意境氛圍 24 條；保留 av_camera 原22+5條、av_audio 原22條）
   // =========================================================================
+  av_mood_atmosphere: [
+    {
+      zh: '雨後無人的靜謐寂寥：世界彷彿剛被沖洗乾淨，空氣微涼，只剩遠處微光與漫長餘韻',
+      en: 'hushed post-rain solitude, cool damp air, quiet poetic stillness with lingering emotional resonance',
+    },
+    {
+      zh: '溫柔卻帶刺的懷舊憂傷：像翻開童年抽屜裡忘記歸還的舊物，溫暖中藏著一絲無法挽回的遺憾',
+      en: 'bittersweet tender nostalgia, warm fading memories laced with quiet unspoken ache',
+    },
+    {
+      zh: '屏息以待的日常懸疑：表面一切如常且秩序井然，空氣裡卻緊繃著下一秒即將失控的不安',
+      en: 'breathless quiet everyday suspense, eerie calm tension just one heartbeat before rupture',
+    },
+    {
+      zh: '夢醒邊緣的詩意疏離：時間流速彷彿放慢半拍，人與空間之間隔著一層透明卻無法穿透的薄霧',
+      en: 'liminal poetic detachment on the edge of waking, slowed-down quiet dreamlike distance',
+    },
+    {
+      zh: '黃昏餘溫裡的孤獨沉思：太陽剛沉沒、路燈尚未全亮的短暫夾縫，柔和卻深沉的獨處時刻',
+      en: 'twilight contemplative solitude in the fleeting warm-to-cool dusk hour, deeply introspective mood',
+    },
+    {
+      zh: '暗黑成人童話的奇異溫柔：既像床邊繪本般迷人，又隱隱透出殘酷寓言的冷冽邊緣',
+      en: 'whimsical yet slightly eerie adult-fable atmosphere, enchanting storybook tenderness with a sharp uncanny edge',
+    },
+    {
+      zh: '一本正經的荒誕冷幽默：所有人都極度認真地遵守荒謬規則，在克制禮貌中透出強烈黑色喜感',
+      en: 'deadpan absurd dark humor, straight-faced bureaucratic order colliding with quiet surreal irony',
+    },
+    {
+      zh: '深夜微光的秘密庇護所：屋外世界冷酷浩大，唯獨這一小塊昏黃角落讓人暫時卸下防備',
+      en: 'intimate late-night sanctuary atmosphere, a fragile warm refuge glowing against a vast indifferent night',
+    },
+    {
+      zh: '寂靜宏大的敬畏與渺小感：人類在巨大沉默的結構、自然或時間尺度前顯得微不足道卻又平靜',
+      en: 'quiet monumental awe and serene human smallness before vast silent architecture or timeless scale',
+    },
+    {
+      zh: '悶熱潮濕的微醺焦躁：夏夜無風、空氣像黏在皮膚上，壓抑的情緒在安靜表象下緩慢沸騰',
+      en: 'humid stagnant summer-night restlessness, heavy sultry air simmering with unspoken emotional tension',
+    },
+    {
+      zh: '如標本盒般的克制冰冷：抽離一切煽情與戲劇表演，用近乎醫學觀察的冷靜距離凝視荒謬現場',
+      en: 'clinical restrained specimen-like stillness, cool unsentimental detachment observing an uncanny moment',
+    },
+    {
+      zh: '失落廢墟中的溫潤生機：文明已經退場、鐵鏽與雜草接管一切，沒有恐懼只有安靜而溫柔的荒涼',
+      en: 'gentle overgrown post-human serenity, peaceful decay where quiet nature reclaims forgotten spaces',
+    },
+    {
+      zh: '暴雨將至前的低氣壓沉重：天空壓低、風向靜止，萬物都在無聲等待一場無可避免的巨變',
+      en: 'heavy low-pressure pre-storm foreboding, hushed stillness heavy with inevitable looming change',
+    },
+    {
+      zh: '深夜失眠者的清澈恍惚：凌晨四點世界徹底安靜，感官異常敏銳，孤單卻又奇異地感到自由',
+      en: 'lucid 4am insomniac clarity, hyper-awake nocturnal quietness balancing loneliness with strange freedom',
+    },
+    {
+      zh: '儀式感十足的神聖詭譎：像誤闖一場沒人解釋規則的古老日常儀式，莊嚴、安靜又令人背脊發涼',
+      en: 'solemn uncanny ritual atmosphere, hushed sacred gravity infused with mysterious unspoken rules',
+    },
+    {
+      zh: '舊時代餘暉的微塵優雅：泛黃光線裡飄浮著細小灰塵，帶著慢步調、手工與即將消逝的體面感',
+      en: 'dust-mote vintage grace of a fading era, slow tactile elegance tinged with gentle impermanence',
+    },
+    {
+      zh: '無處可逃的溫柔幽閉：空間不大卻塞滿生活痕跡，安全感與窒息感微妙地重疊在一起',
+      en: 'cozy yet faintly claustrophobic intimacy, lived-in interior where comfort and confinement overlap',
+    },
+    {
+      zh: '清冽冬晨的清醒孤傲：空氣透明銳利得像玻璃，遠方輪廓分明，帶著徹底割捨後的平靜與決絕',
+      en: 'crisp winter-morning crystalline clarity, sharp cold air evoking resolute calm and lucid solitude',
+    },
+    {
+      zh: '記憶褪色般的溫柔失真：彷彿隔著十年回望某個重要午後，細節已模糊，只剩最強烈的情緒色塊',
+      en: 'softly faded memory-like poignancy, distant emotional resonance where only essential feelings remain vivid',
+    },
+    {
+      zh: '熱鬧散場後的空蕩回音：彩帶與杯盤還沒收完，方才的喧囂還殘留在空氣裡，更顯此刻的寂寞',
+      en: 'hollow after-party quietude, lingering echoes of vanished warmth accentuating the sudden empty stillness',
+    },
+    {
+      zh: '暗流湧動的壓抑激情：表面克制不動聲色，卻透過緊握的細節與強烈光影對比透出灼熱執念',
+      en: 'restrained smoldering intensity, controlled quiet surface concealing fierce unspoken obsession',
+    },
+    {
+      zh: '漂浮失重般的輕盈超現實：重力與常識悄悄鬆綁，整張畫面帶著安靜、奇異且毫不費力的魔幻漂浮感',
+      en: 'weightless quiet surrealism, gentle poetic defiance of gravity with serene effortless wonder',
+    },
+    {
+      zh: '長途夜車般的過客漂泊感：窗外光點掠過、不知身在何處，在移動的狹小空間裡湧起短暫歸屬感',
+      en: 'transient nocturnal-journey mood, drifting quiet melancholy of a lone traveler passing through sleeping towns',
+    },
+    {
+      zh: '暴雨中屋簷下的短暫停戰：外頭世界混亂傾盆，兩人或一物在狹窄乾爽陰影裡共享無言默契',
+      en: 'quiet unspoken truce beneath shelter during a downpour, intimate shared pause amid surrounding chaos',
+    },
+  ],
+
   av_camera: [
-    '極端魚眼貼臉特寫，背景空間嚴重扭曲變形，主體眼神直刺鏡頭',
-    '低於腳踝的蟲眼仰視，前景地面佔滿三分之一，主體如巨塔般具有強烈壓迫感',
-    '高位 45 度監視器（CCTV）定鏡俯拍，畫面角落壓著冰冷時間戳記，人物渺小如困獸',
-    '透過僅開三公分的門縫與門鍊窺視，左右兩側大片黑框遮蔽，視線極度幽閉焦灼',
-    '超長焦 300mm 望遠鏡壓縮視角，前後景人物與雜亂招牌幾乎黏在同一平面上無處可逃',
-    '垂直 90 度上帝視角死板平拍（Overhead Flatlay），空間被切分成工整幾何格線，人物像標本',
-    '極度失衡的荷蘭式傾斜角（Dutch Angle 25度），地平線劇烈歪斜，強化心理失控與重心崩解',
-    '背對鏡頭的極近過肩追蹤（Tight Over-the-Shoulder），後頸皮膚佔據左側一半畫面，逼迫觀眾貼身面臨威脅',
-    '從汽車後照鏡與沾滿雨滴的擋風玻璃內部向外反拍，視線被雨刷與反光層層割裂',
-    '極端廣角 14mm 深景深構圖，前景物件巨大逼近鏡面，遠方微小人物在長廊盡頭對峙',
-    '透過厚重毛玻璃或積水塑膠布後的失焦透視，輪廓扭曲成模糊色塊，唯獨貼近玻璃的手掌清晰銳利',
-    '刻意留出高達七成空蕩天花板與牆面的低位構圖（Headroom 嚴重過剩），將人物壓擠在畫面最底緣',
-    '利用商場或電梯的多重鏡面反射構成無限遞迴廊道，真身與倒影真假難辨',
-    '貼近地面積水倒影的倒置構圖，真實世界只佔頂部窄條，敘事焦點全落在晃動的水面映射裡',
-    '彷彿藏在辦公桌底或貨架最下層的偷拍視角，前景滿是雜亂電線、鞋尖與陰影遮擋',
-    '雙點透視極度對稱的長走廊中心構圖，所有建築線條死死鎖向中央單一焦點，產生窒息儀式感',
-    '從高空建築外牆鷹架向室內窗戶平視窺探，窗框像多格漫畫般同時切割出三個互不知情的空間',
-    '微距鏡頭極淺景深特寫，焦點死鎖在微微顫抖的指節、汗珠或裂縫上，背景全化作焦躁色斑',
-    '跟隨手電筒光束晃動的第一人稱窄光圈視角，光圈之外百分之八十畫面沉入壓迫死黑',
-    '隔著老舊公車或火車車窗向外高速橫移跟拍，玻璃映出乘客面無表情的臉疊合在流動街景上',
-    '極端比例反差的雙人對峙構圖：一人占滿前景失焦黑影，另一人被死死框在對方腋下或肩頸縫隙中',
-    '從天花板通風口百葉窗縫隙垂直向下窺視，金屬柵欄在畫面切出一道道牢籠般的橫條遮蔽',
+    // --- V1 保留原 22 條（補齊精準英文 en） ---
+    {
+      zh: '極端魚眼貼臉特寫，背景空間嚴重扭曲變形，主體眼神直刺鏡頭',
+      en: 'extreme fisheye close-up with heavily warped background space and piercing direct gaze',
+    },
+    {
+      zh: '低於腳踝的蟲眼仰視，前景地面佔滿三分之一，主體如巨塔般具有強烈壓迫感',
+      en: 'ankle-level worm-eye low angle, foreground floor filling lower third, towering oppressive subject',
+    },
+    {
+      zh: '高位 45 度監視器（CCTV）定鏡俯拍，畫面角落壓著冰冷時間戳記，人物渺小如困獸',
+      en: 'high-angle 45-degree fixed surveillance CCTV perspective, tiny trapped figure in clinical overhead frame',
+    },
+    {
+      zh: '透過僅開三公分的門縫與門鍊窺視，左右兩側大片黑框遮蔽，視線極度幽閉焦灼',
+      en: 'peeking through a narrow 3cm door crack with security chain, heavy dark framing on both sides, claustrophobic voyeur view',
+    },
+    {
+      zh: '超長焦 300mm 望遠鏡壓縮視角，前後景人物與雜亂招牌幾乎黏在同一平面上無處可逃',
+      en: 'super-telephoto 300mm compressed perspective flattening foreground subjects and cluttered signs onto one tight plane',
+    },
+    {
+      zh: '垂直 90 度上帝視角死板平拍（Overhead Flatlay），空間被切分成工整幾何格線，人物像標本',
+      en: 'strict 90-degree top-down overhead flatlay dividing the scene into rigid geometric grids like a specimen box',
+    },
+    {
+      zh: '極度失衡的荷蘭式傾斜角（Dutch Angle 25度），地平線劇烈歪斜，強化心理失控與重心崩解',
+      en: 'severely tilted 25-degree Dutch angle horizon conveying psychological imbalance and falling gravity',
+    },
+    {
+      zh: '背對鏡頭的極近過肩追蹤（Tight Over-the-Shoulder），後頸皮膚佔據左側一半畫面，逼迫觀眾貼身面臨威脅',
+      en: 'tight over-the-shoulder framing with back of neck filling left half of frame, confronting tension ahead',
+    },
+    {
+      zh: '從汽車後照鏡與沾滿雨滴的擋風玻璃內部向外反拍，視線被雨刷與反光層層割裂',
+      en: 'interior car view looking out through rain-streaked windshield and rearview mirror, fragmented by wipers and reflections',
+    },
+    {
+      zh: '極端廣角 14mm 深景深構圖，前景物件巨大逼近鏡面，遠方微小人物在長廊盡頭對峙',
+      en: 'ultra-wide 14mm deep-focus composition, oversized foreground object looming near lens, tiny figure confronting at far corridor end',
+    },
+    {
+      zh: '透過厚重毛玻璃或積水塑膠布後的失焦透視，輪廓扭曲成模糊色塊，唯獨貼近玻璃的手掌清晰銳利',
+      en: 'view through frosted glass and damp plastic sheeting distorting forms into blurred shapes except a sharp pressed palm',
+    },
+    {
+      zh: '刻意留出高達七成空蕩天花板與牆面的低位構圖（Headroom 嚴重過剩），將人物壓擠在畫面最底緣',
+      en: 'extreme excessive headroom with 70% empty ceiling and wall pushing the subject down to the bottom edge',
+    },
+    {
+      zh: '利用商場或電梯的多重鏡面反射構成無限遞迴廊道，真身與倒影真假難辨',
+      en: 'infinite recursive mirror reflections inside an elevator or corridor blurring real subject and reflections',
+    },
+    {
+      zh: '貼近地面積水倒影的倒置構圖，真實世界只佔頂部窄條，敘事焦點全落在晃動的水面映射裡',
+      en: 'ground-level inverted puddle reflection composition where real world occupies a thin top strip and story unfolds in rippled water',
+    },
+    {
+      zh: '彷彿藏在辦公桌底或貨架最下層的偷拍視角，前景滿是雜亂電線、鞋尖與陰影遮擋',
+      en: 'hidden under-desk covert low angle obscured by tangled cables, shoe tips, and foreground shadows',
+    },
+    {
+      zh: '雙點透視極度對稱的長走廊中心構圖，所有建築線條死死鎖向中央單一焦點，產生窒息儀式感',
+      en: 'rigid one-point symmetrical long corridor leading all architectural lines dead center with suffocating ritual precision',
+    },
+    {
+      zh: '從高空建築外牆鷹架向室內窗戶平視窺探，窗框像多格漫畫般同時切割出三個互不知情的空間',
+      en: 'elevated exterior scaffolding view looking straight into multi-pane windows like comic panels revealing separate rooms',
+    },
+    {
+      zh: '微距鏡頭極淺景深特寫，焦點死鎖在微微顫抖的指節、汗珠或裂縫上，背景全化作焦躁色斑',
+      en: 'extreme macro close-up locked onto trembling knuckles, sweat droplets, or surface cracks with abstract background blur',
+    },
+    {
+      zh: '跟隨手電筒光束晃動的第一人稱窄光圈視角，光圈之外百分之八十畫面沉入壓迫死黑',
+      en: 'first-person narrow flashlight beam viewpoint with 80% of the frame swallowed by oppressive pitch darkness',
+    },
+    {
+      zh: '隔著老舊公車或火車車窗向外高速橫移跟拍，玻璃映出乘客面無表情的臉疊合在流動街景上',
+      en: 'side-tracking shot through an old transit window layering a blank passenger reflection over rushing street scenery',
+    },
+    {
+      zh: '極端比例反差的雙人對峙構圖：一人占滿前景失焦黑影，另一人被死死框在對方腋下或肩頸縫隙中',
+      en: 'extreme scale contrast two-shot framing a distant figure tightly inside the dark foreground silhouette gap of another',
+    },
+    {
+      zh: '從天花板通風口百葉窗縫隙垂直向下窺視，金屬柵欄在畫面切出一道道牢籠般的橫條遮蔽',
+      en: 'vertical downward peek through ceiling vent louvers slicing the frame into cage-like horizontal bars',
+    },
+    // --- V2.1 新增 5 條風格化鏡頭 ---
+    {
+      zh: '無透視畸變的等距軸測 30 度微縮俯視（Isometric Axonometric），整棟建築與街道像精密解剖模型般展開',
+      en: 'true isometric axonometric 30-degree orthographic diorama angle with zero perspective distortion',
+    },
+    {
+      zh: '建築剖面圖般的 90 度正面平視（Cutaway Dollhouse View），拆除外牆同時裸露多個樓層與管道的荒謬連動',
+      en: 'straight-on architectural cutaway dollhouse cross-section view revealing multiple stacked rooms simultaneously',
+    },
+    {
+      zh: '傳統散點透視捲軸構圖，遠中近景打破單一滅點限制，如扁平敘事長卷般同時並置多條時間線',
+      en: 'flattened multi-point cavalier scroll perspective defying single vanishing point to stage simultaneous vignettes',
+    },
+    {
+      zh: '極端扁平化的橫向舞台側拍（2D Side-Scroller Stage），前後景像數層平行紙板剪影拉開深度',
+      en: 'strictly flat lateral stage-profile side-scroller framing with layered theatrical cutout depth planes',
+    },
+    {
+      zh: '從主體正上方螺旋旋轉俯衝的幾何漩渦透視，樓梯、地板與人群被扭成離心圖案',
+      en: 'vertiginous spiraling top-down geometric vortex angle twisting stairs and architecture into a graphic swirl',
+    },
   ],
 
-  av_lighting: [
-    '唯一光源來自頭頂瀕臨燒毀的冷白老舊日光燈，光線慘綠斷續，打在泛油光皮膚與潮濕磁磚上',
-    '強烈的午後西曬低角度斜射百葉窗，在積滿灰塵的空氣與粗糙水泥牆上切出銳利如刀的明暗條紋',
-    '濃重潮濕夜霧中的橘黃高壓鈉燈單點背光，在塑膠雨衣與濕滑柏油表面形成大片油亮反光',
-    '極度平淡死板的陰天漫射光（無陰影），把粗糙混凝土、褪色塑膠招牌與疲憊臉孔照得一覽無遺',
-    '從門底縫隙或樓梯間漏出的窄條暖白逆光，將主體壓成濃厚黑影，只勾勒出凌亂髮絲與灰塵微粒',
-    '老式 16mm 過期底片顆粒質感，暗部沉入渾濁青綠，高光處帶著微弱暈染與化學刮痕',
-    '冰冷刺眼的超商冷凍櫃與電子螢幕藍光由下往上反打臉部（底光照明），投下極具威脅感的扭曲陰影',
-    '警車或救護車旋轉警示燈在雨夜車窗外交替閃過，紅藍硬光每隔兩秒撕裂原本死寂的暗室',
-    '如醫學解剖室般毫無情緒的頂部無影燈直射，金屬器械、白色瓷磚與汗毛細節銳利到令人不適',
-    '厚重紙版畫與粗糙碳筆摩擦肌理，明暗交界處沒有柔和過渡，全是生硬乾裂的墨塊與飛白',
-    '潮濕發霉的地下室微弱逃生指示燈綠光，牆壁剝落的水泥漆與滲水痕跡在暗部泛著黏膩光澤',
-    '高溫正午烈日直照產生的死白過曝硬影，柏油熱浪蒸騰，暗部黑得像墨汁缺乏層次',
-    '透過厚重壓花毛玻璃與水霧漫射進來的微弱霓虹雜光，所有表面像塗了一層半乾的工業凡士林',
-    '手電筒或行動電源 LED 的極窄硬光直射，焦點處嚴重過曝反白，光斑邊緣驟然掉入無底深黑',
-    '老舊 CRT 映像管掃描線與低解析度 VHS 監視器噪點質感，邊緣帶有輕微色差與動態殘影',
-    '工業焊槍或電弧瞬間迸發的極端高溫白藍閃光，將周圍鏽鐵與飛濺火星定格成高反差剪影',
-    '停電後僅靠數根便宜白蠟燭或打火機搖曳微光支撐，油煙與暖黃火光在牆面拉出巨大晃動鬼影',
-    '清晨五點尚未日出前的冷冽青灰微光（Blue Hour），街道殘留昨夜積水，路燈剛熄滅的荒涼交界',
-    '影印機掃描燈條緩慢滑過玻璃面板時的強烈白光帶，呈現出扁平、緊貼玻璃變形的壓迫肌理',
-    '厚塗油畫刮刀質感結合潮濕水漬暈染，人物與背景邊界在昏暗鎢絲燈下彷彿正在緩慢融化',
-    '透著濃烈焦糖煙塵的夕陽逆光，空氣懸浮大量工地粉塵，金屬護欄與鐵絲網邊緣滾上刺眼金邊',
-    '廉價冷白 LED 燈管與生鏽鐵皮屋頂反光交錯，表面佈滿水垢、膠帶殘膠與褪色影印紙質感',
+  // --- V2.1 新增：視覺畫風 4 大獨立子池（每類 7 條，共 28 條） ---
+  av_style_2d: [
+    {
+      zh: '厚塗不透明水粉（Gouache）搭配粗糙水彩紙紋，刻意保留筆刷乾刮飛白與手繪不勻色塊',
+      en: 'opaque matte gouache illustration on heavy cold-press paper with dry-brush tooth and hand-painted flat color shapes',
+    },
+    {
+      zh: '粗細變化強烈的沾水筆黑墨線條，搭配略微溢出色界的半透明水彩平塗與手工網點',
+      en: 'expressive dip-pen black ink linework with slightly bleeding translucent watercolor washes and hand-laid screentones',
+    },
+    {
+      zh: '重度壓痕的乾性粉彩與炭筆塗抹質感，輪廓粗獷毛躁，像在深色牛皮紙上反覆刮擦而成',
+      en: 'gritty dry pastel and charcoal drawing on textured kraft paper with smudged rough outlines and raw chalk strokes',
+    },
+    {
+      zh: '中世紀蛋彩畫（Tempera）結合扁平裝飾性構圖，極細微交叉排線與微霧金箔斑駁質感',
+      en: 'flat decorative egg tempera painting with fine cross-hatching, matte mineral pigments, and weathered gold leaf accents',
+    },
+    {
+      zh: '大膽簡化的歐陸清晰線條（Ligne Claire）漫畫風格，均勻黑色描邊與毫無漸層的純粹色塊',
+      en: 'crisp uniform black ink outlines in classic Ligne Claire comic illustration style with clean unshaded flat fills',
+    },
+    {
+      zh: '粗獷壓克力刮刀厚堆（Impasto）與未塗滿的露底麻布畫布，塊面硬朗、筆觸方向充滿焦躁張力',
+      en: 'bold palette-knife acrylic impasto painting on raw exposed linen canvas with chunky angular strokes and tactile ridges',
+    },
+    {
+      zh: '建築師速寫本式的代針筆細密排線配酒精麥克筆暈染，保留輔助透視鉛筆草線與手寫標註感',
+      en: 'architectural fineliner cross-hatched ink sketch with alcohol marker washes and visible graphite construction lines',
+    },
   ],
 
-  av_color: [
-    '90% 潮濕死寂的水泥灰與霉暗墨綠，僅在唯一視覺焦點保留 10% 刺眼工程警示橘',
-    '85% 病態冷白與醫院消毒水青灰，搭配 15% 乾涸凝固的深豬肝暗紅作為情緒爆點',
-    '80% 壓抑深炭黑與瀝青藍，15% 渾濁老舊鈉燈土黃，僅 5% 高飽和冰冷螢光青刺破暗部',
-    '75% 褪色影印紙米黃與生鏽鐵紅，25% 冰冷死寂的工業深鋼藍形成強烈冷暖對撞',
-    '近乎抽乾所有彩度的 92% 銀鹽黑白灰階，唯獨強制異物或關鍵傷口呈現 8% 刺眼塑膠洋紅',
-    '70% 悶熱濕黏的舊公寓牆面泛黃米白，20% 氧化銅綠，10% 高對比廉價紅白塑膠袋大紅',
-    '85% 深夜海面與柏油的深沉靛藍，15% 便利商店招牌滲出的過度飽和冷綠與亮白',
-    '80% 荒涼粉塵土褐與乾裂砂岩灰，20% 突兀人工合成的醫療乳膠手套淺紫藍',
-    '75% 沉悶陰天鉛灰，20% 濕潤深瀝青黑，僅在焦點處炸出 5% 幾乎過曝的化學警戒螢光黃',
-    '65% 壓迫感極強的暗房血紅單色調，35% 死黑硬影，徹底剝奪一切溫和中間灰',
-    '80% 冷冽不鏽鋼銀灰與日光燈淡青，15% 溫暖卻格格不入的舊木頭焦糖棕，5% 警示紅燈點',
-    '70% 濃郁潮濕的青苔深綠與陰暗泥褐，25% 慘白霧氣，5% 銳利金屬電弧白藍',
-    '85% 過曝烈日下的漂白淺灰與淡沙色，15% 宛如焦油般死沉的純黑硬陰影（極端高調反差）',
-    '75% 老式檔案夾牛皮紙棕與泛黃燈色，20% 陰沉暗橄欖綠，5% 印泥般濃稠的官印朱紅',
-    '80% 冰冷冷凍庫的蒼白淡藍與霜白，15% 霧面不鏽鋼灰，5% 鮮明生肉般的微濕粉紅',
-    '70% 工業廠房深鐵鏽褐，20% 油污墨黑，10% 剛刷上去般刺眼的斑馬線亮黃',
-    '85% 失真低彩度監視器青灰綠，10% 過曝慘白高光，5% 角落閃爍的錄影指示正紅',
-    '75% 過度潔淨的醫療純白與淺銀灰，20% 柔和淺藍綠，5% 打破秩序的污濁焦黑油漬',
-    '80% 濃煙與灰燼般的炭灰棕，15% 餘燼暗橘紅，5% 冰冷反光的玻璃碎片純白',
-    '70% 悶鬱暴雨前的紫灰鉛雲色，25% 濕透柏油深黑，5% 路邊攤帆布透出的刺眼暖橘光',
-    '85% 褪色七〇年代政府公署薄荷綠油漆，10% 髒污磨石子灰，5% 強烈對比的褪色國旗紅',
-    '75% 深不見底的墨汁藍黑，20% 潮濕海霧灰白，5% 彷彿有毒物質般發光的酸性黃綠',
+  av_style_print: [
+    {
+      zh: '雙色／三色 Risograph 孔版油墨印刷，刻意保留 1mm 套色錯位、油墨疊印顆粒與再生紙纖維',
+      en: 'three-color Risograph stencil print with visible 1mm ink misregistration, halftone grain, and recycled paper fibers',
+    },
+    {
+      zh: '高反差手工木刻版畫（Woodcut），滿佈尖銳刻刀留白紋理、粗黑實塊與油墨未吃飽的斑駁紙點',
+      en: 'high-contrast hand-carved woodblock print with sharp gouge marks, bold black ink masses, and uneven ink transfer',
+    },
+    {
+      zh: '十九世紀銅版蝕刻（Copperplate Engraving），以極度密集的平行與菱形排線建構陰影與荒謬博物學細節',
+      en: '19th-century copperplate etching illustration built from dense parallel and cross-hatched engraved lines on aged cream paper',
+    },
+    {
+      zh: '七〇年代東歐劇院海報風格，粗獷絹印色塊、剪貼報紙字體碎片與極度誇張的幾何象徵圖形',
+      en: '1970s retro screenprint theatrical poster art with bold geometric cutout shapes, distressed paper collage, and coarse ink texture',
+    },
+    {
+      zh: '復古新聞紙四色 CMYK 粗網點印刷（Ben-Day Dots），色彩輕微泛黃褪色並帶折痕與油墨暈開感',
+      en: 'vintage newsprint CMYK coarse halftone Ben-Day dot comic print with slightly faded inks and subtle paper crease texture',
+    },
+    {
+      zh: '達達主義手工雜誌剪貼拼貼（Analog Collage），撕裂紙緣、老說明書插圖、影印機高對比雜訊與膠帶痕跡',
+      en: 'analog editorial paper collage combining torn vintage manual engravings, high-contrast photocopier grain, and tape seams',
+    },
+    {
+      zh: '極簡瑞士平面海報網格與橡皮章套印肌理，將複雜場景壓縮成高辨識度純色幾何符號與負空間',
+      en: 'minimalist Swiss graphic grid poster with rubber-stamp ink texture reducing the scene to bold flat geometric shapes and negative space',
+    },
   ],
 
+  av_style_3d: [
+    {
+      zh: '九〇年代晚期低多邊形（Low-Poly PS1）復古 3D 美學，刻意保留低解析像素貼圖、生硬頂點著色與微幅抖動感',
+      en: 'late-1990s low-poly retro PS1 3D aesthetic with crisp pixelated nearest-neighbor textures and faceted vertex shading',
+    },
+    {
+      zh: '無光澤手繪漫反射貼圖（Hand-Painted Diffuse-Only）風格化 3D 模型，完全關閉寫實反射與 PBR 金屬光澤',
+      en: 'stylized indie-game 3D render using hand-painted matte diffuse textures only, zero photorealistic reflections or glossy PBR',
+    },
+    {
+      zh: '純粹平面著色（Flat-Shaded）等距微縮低面數模型，如獨立解謎遊戲般的銳利多邊形切面與幾何秩序',
+      en: 'clean flat-shaded low-poly isometric 3D diorama with crisp faceted geometric planes and minimalist indie game clarity',
+    },
+    {
+      zh: '硬邊賽璐珞三渲二（Cel-Shaded Toon 3D），帶有粗細手繪感外輪廓線與兩階跳躍式明暗色塊',
+      en: 'graphic cel-shaded 3D toon rendering with bold ink-like outlines and crisp two-tone stepped shading',
+    },
+    {
+      zh: '微縮模型移軸（Miniature Toy-Like）風格化 3D，所有建築與道具呈現塗漆木頭與霧面樹脂積木手感',
+      en: 'stylized miniature tabletop 3D render where architecture and props look like painted matte wood and resin game pieces',
+    },
+    {
+      zh: '二點五維紙片立體書（2.5D Paper-Cutout Indie Game）風格，手繪扁平角色紙片立在立體場景舞台上',
+      en: '2.5D pop-up paper-cutout indie game visual style with flat illustrated character standees staged inside a dimensional diorama',
+    },
+    {
+      zh: '單色線框與粉彩半調網格混合的實驗性 3D 渲染，物體表面像建築草模般佈滿結構線與點陣陰影',
+      en: 'experimental stylized 3D clay-and-wireframe render combining matte architectural maquette surfaces with graphic halftone shadows',
+    },
+  ],
+
+  av_style_craft: [
+    {
+      zh: '定格動畫手工油土（Stop-Motion Claymation），清晰可見創作者指紋壓痕、微歪手作比例與霧面塑形接縫',
+      en: 'handcrafted stop-motion claymation diorama with visible thumbprints, slightly imperfect sculpted proportions, and matte plasticine texture',
+    },
+    {
+      zh: '多層雷射／手工剪紙微縮透光燈箱（Layered Paper Cutout Lightbox），層層紙緣投下真實微小實體陰影',
+      en: 'multi-layered handcrafted paper-cutout shadowbox diorama with crisp paper edges casting delicate physical depth shadows',
+    },
+    {
+      zh: '針氈羊毛與不織布手工縫製微縮世界，滿佈細碎毛絨纖維、粗棉線明縫針腳與鈕扣配件',
+      en: 'hand-stitched needle-felted wool and craft-felt miniature scene with fuzzy fibers, visible blanket stitches, and button details',
+    },
+    {
+      zh: '粗陶與剝落彩繪木偶劇場（Painted Wooden Puppet Diorama），保留木紋刀痕、金屬鉸鏈關節與手作舞台佈景',
+      en: 'hand-carved painted wooden marionette and tabletop theater set with visible chisel marks, brass hinges, and matte distressed paint',
+    },
+    {
+      zh: '瓦楞紙板、牛皮紙膠帶與壓克力顏料拼搭的實驗性手工建築模型，粗糙接縫與手剪邊緣成為視覺主角',
+      en: 'tactile corrugated cardboard and kraft-tape architectural maquette painted with matte acrylics and raw hand-cut edges',
+    },
+    {
+      zh: '手工釉面陶瓷與破裂金繼（Kintsugi）微縮雕塑質感，溫潤霧釉與粗糙陶土胎體並置',
+      en: 'handcrafted matte ceramic and stoneware miniature sculpture aesthetic combining raw unglazed clay with textured glaze and gold-mended cracks',
+    },
+    {
+      zh: '壓花玻璃、鐵絲折彎線條與乾燥紙花組成的超現實立體裝置微縮景觀，輕盈而脆弱的手作工藝感',
+      en: 'surreal handcrafted mixed-media miniature assemblage of bent black wire outlines, frosted craft paper, and delicate handmade props',
+    },
+  ],
+
+  // --- V2.1 新增：去作品名化的風格化光影美感設計（20 條） ---
+  av_lighting_aesthetic: [
+    {
+      zh: '極端硬邊切光（Graphic Hard-Edge Shadow），完全捨棄柔和漸層，將場景劈成銳利高反差的幾何亮暗塊',
+      en: 'razor-sharp graphic hard-edge shadows slicing the scene into bold geometric light and dark shapes with zero soft falloff',
+    },
+    {
+      zh: '彩色陰影策略：亮部維持乾淨暖紙白，所有陰影面統一染成濃郁的群青藍或深紫紅，徹底消除髒黑陰影',
+      en: 'chromatic colored shadows where lit planes stay crisp warm paper-white and all shadow areas shift into rich ultramarine or plum hues',
+    },
+    {
+      zh: '戲劇性單一聚光舞台光圈，僅精準照亮主體與關鍵道具，其餘空間退入均勻扁平的深色墨底',
+      en: 'theatrical single spotlight pool isolating the main subject and key prop while surrounding space drops into flat deep ink tone',
+    },
+    {
+      zh: '強烈剪影背光搭配細銳輪廓光邊（Rim-Lit Silhouette），主體壓成扁平深色塊，僅靠發光邊線交代姿勢與材質',
+      en: 'high-contrast backlit flat silhouette accented by a razor-thin luminous rim outline defining posture and edges',
+    },
+    {
+      zh: '完全無陰影的扁平均勻繪本漫射光（Zero-Shadow Flat Illumination），靠色塊明度差與輪廓線建立空間層次',
+      en: 'shadowless flat storybook illumination relying strictly on color value contrast and line weight rather than realistic shading',
+    },
+    {
+      zh: '冷暖雙側對撞切光：畫面左側打入強烈冰藍邊緣光，右側迎來濃烈琥珀橘光，在主體中央形成戲劇性分界線',
+      en: 'split dual-tone rim lighting with icy cyan hitting from the left and rich amber orange from the right meeting in a stark center divide',
+    },
+    {
+      zh: '透過百葉窗或鐵花窗切出的規律幾何光柵條紋，將平靜室內空間切割成帶有監禁節奏的條紋圖案',
+      en: 'crisp repeating geometric light bars cast through venetian blinds or patterned window grilles slicing across the stylized scene',
+    },
+    {
+      zh: '局部自發光焦點照明：整個世界沉在低明度霧色中，唯獨核心異物或儀表散發溫暖微光成為唯一光源',
+      en: 'localized emissive focal glow where the muted world rests in low-key twilight and a single anomalous object radiates warm light',
+    },
+    {
+      zh: '由下往上反打的詭異戲劇底光，將人物與物件的陰影誇張拉長投射到上方牆面形成巨大鬼影圖形',
+      en: 'stylized dramatic uplighting casting exaggerated looming graphic shadows stretched high across the background wall',
+    },
+    {
+      zh: '午後低角度長斜影（Long Stylized Cast Shadows），每個微小物件都拖出長達數倍的平行銳利幾何投影',
+      en: 'low-angle late-afternoon raking light stretching crisp parallel stylized shadows several times longer than every object',
+    },
+    {
+      zh: '兩階賽璐珞明暗色階（Two-Tone Stepped Shading），每一塊立體表面只允許一種亮色與一種暗色，拒絕寫實過渡',
+      en: 'strict two-tone stepped cel shading allowing only one lit value and one flat shadow value per form',
+    },
+    {
+      zh: '層層遞減的大氣透視剪影光（Layered Atmospheric Haze Bands），景深由近到遠依序淡化成 4 層不同明度的純色紙片',
+      en: 'layered atmospheric depth bands stepping cleanly from dark foreground silhouettes to pale luminous distant planes',
+    },
+    {
+      zh: '復古印刷套色高光留白：直接露出底層米白紙色作為最亮高光，讓未印墨的紙面成為發光體',
+      en: 'printmaker paper-white knockout highlights where raw unprinted cream paper surface serves as the brightest light',
+    },
+    {
+      zh: '半透明背光紙燈籠般的內部透光感（Backlit Paper Translucency），材質邊緣泛著溫潤柔光而骨架呈現深色剪影',
+      en: 'warm backlit translucent paper-lantern glow illuminating thin materials from behind while structural ribs stay dark',
+    },
+    {
+      zh: '強烈冷白日光燈頂光配刻意誇張的青綠暗部反光，營造乾燥疏離的現代寓言舞台感',
+      en: 'stark overhead cool fluorescent key light paired with stylized seafoam-green bounce shadows for an alienated fable stage feel',
+    },
+    {
+      zh: '濃烈黃昏逆光金邊與壓暗中景（Golden-Hour Graphic Backlight），空氣化作均勻暖橘霧層壓平遠景雜訊',
+      en: 'stylized golden-hour graphic backlight bathing the distance in flat warm apricot haze while foreground forms read as crisp dark shapes',
+    },
+    {
+      zh: '高調過曝留白光感（High-Key Bleached Daylight），畫面 75% 維持極亮淺灰白，僅在結構縫隙保留極細深墨線與硬影',
+      en: 'high-key bleached daylight aesthetic keeping 75% of the canvas airy pale off-white with crisp dark ink accents in crevices',
+    },
+    {
+      zh: '室內暖黃鎢絲孤燈對抗窗外大片深沉鈷藍夜色（Warm-Interior vs Cobalt-Night Contrast），冷暖區塊界線分明',
+      en: 'intimate warm tungsten interior pool framed against a bold flat cobalt-blue night exterior with crisp color boundaries',
+    },
+    {
+      zh: '像老舊幻燈片投影打在粗糙牆面上的斑駁光框，畫面四周自然暗角並帶有邊緣色散框線',
+      en: 'vintage slide-projector rectangular light frame cast onto textured matte surface with stylized dark vignette borders',
+    },
+    {
+      zh: '戲劇性對角線斜切光帶，如舞台拉開一道窄縫天光，精準串聯前景物件與遠方目標形成視覺導引',
+      en: 'dramatic diagonal shaft of graphic stage light cutting across the frame to visually connect foreground prop and distant focal point',
+    },
+  ],
+
+  // --- V2.1 新增：色彩面積比例策略（16 條） ---
+  av_color_ratio: [
+    {
+      zh: '75% 乾燥暖米白與未漂白紙色、20% 沉穩深普魯士藍、5% 刺眼朱紅作為唯一焦點爆點',
+      en: '75% warm unbleached paper cream, 20% deep Prussian blue, and 5% vivid vermilion red focal accent',
+    },
+    {
+      zh: '80% 陰鬱低彩石板灰綠、15% 深炭黑剪影、5% 高飽和警示工程亮橘點破死寂',
+      en: '80% muted slate sage gray, 15% deep charcoal silhouettes, and 5% high-saturation safety orange accent',
+    },
+    {
+      zh: '70% 溫潤褪色陶土赭紅、25% 粉質薄荷灰綠、5% 象牙白留白高光形成復古版畫對比',
+      en: '70% muted terracotta ochre, 25% chalky faded mint green, and 5% crisp ivory paper highlights',
+    },
+    {
+      zh: '85% 深邃午夜靛藍與墨紫、10% 霧灰淡青、5% 酸性檸檬黃如化學發光般聚焦主體',
+      en: '85% deep midnight indigo and plum, 10% misty pale cyan, and 5% acid lemon-yellow focal pop',
+    },
+    {
+      zh: '65% 乾燥卡其牛皮紙棕、25% 深橄欖墨綠、10% 濃稠官印朱砂紅形成檔案感張力',
+      en: '65% dry kraft-paper khaki brown, 25% dark olive ink green, and 10% dense cinnabar stamp red',
+    },
+    {
+      zh: '90% 極簡銀灰與炭黑黑白灰階，唯獨核心異物或關鍵物件保留 10% 刺眼螢光洋紅',
+      en: '90% stark charcoal and silver monochrome grayscale with a single 10% electric magenta accent on the key anomaly',
+    },
+    {
+      zh: '70% 粉質淡薰衣草紫灰、20% 焦糖深鐵鏽棕、10% 冰冷醫療淡藍綠形成怪誕冷暖衝突',
+      en: '70% dusty lavender gray, 20% burnt rust brown, and 10% clinical pale turquoise contrast',
+    },
+    {
+      zh: '75% 潮濕苔蘚深墨綠、20% 泛黃舊報紙米灰、5% 鮮明生漆大紅點綴視覺重心',
+      en: '75% deep mossy forest green, 20% aged newsprint beige, and 5% bold lacquer red focal point',
+    },
+    {
+      zh: '80% 高調漂白淡沙色與淺灰白、15% 純黑墨塊硬影、5% 鈷藍線條勾勒結構',
+      en: '80% bleached pale sand and off-white, 15% solid black ink shadows, and 5% cobalt blue graphic linework',
+    },
+    {
+      zh: '70% 低飽和復古奶油芥末黃、25% 深海軍藍黑、5% 珊瑚粉紅製造獨立繪本反差',
+      en: '70% muted vintage mustard cream, 25% deep navy ink, and 5% coral pink indie-book accent',
+    },
+    {
+      zh: '75% 冷冽工業水泥淺灰、15% 生鏽紅褐、10% 剛刷上去般刺眼的斑馬線鉻黃',
+      en: '75% cool concrete light gray, 15% oxidized rust brown, and 10% crisp chrome-yellow stripe accent',
+    },
+    {
+      zh: '65% 濃郁暗房洋紅與深酒紅單色階層、30% 墨黑負空間、5% 冰白高光切邊',
+      en: '65% rich darkroom burgundy and deep crimson tones, 30% solid ink-black negative space, and 5% crisp ice-white rim highlights',
+    },
+    {
+      zh: '80% 復古七〇年代公署粉綠與灰白、15% 磨石子暖灰、5% 褪色國旗紅警示標記',
+      en: '80% faded 1970s institutional celadon green and off-white, 15% warm terrazzo gray, and 5% muted signal red',
+    },
+    {
+      zh: '70% 沉靜深孔雀藍綠、20% 乾燥肉桂橘棕、10% 柔和奶油鵝黃達成高雅敘事平衡',
+      en: '70% deep muted teal peacock blue, 20% warm cinnamon sienna, and 10% soft buttercream yellow',
+    },
+    {
+      zh: '85% 濃煙炭灰與濕柏油深黑、10% 餘燼暗銅橘、5% 銳利電弧淡冰藍撕裂暗部',
+      en: '85% smoky charcoal and deep slate black, 10% smoldering copper orange, and 5% sharp electric pale-blue spark',
+    },
+    {
+      zh: '75% 冷凍庫般的蒼白霧藍與霜白、20% 霧面鉛灰、5% 溫熱生肉般的突兀粉紅焦點',
+      en: '75% frosty pale ice-blue and chalk white, 20% matte pewter gray, and 5% unsettling warm coral-pink focal point',
+    },
+  ],
+
+  // --- V1 保留原 22 條 av_audio（補齊精準英文 en 以支援通感轉譯與短 Prompt） ---
   av_audio: [
-    '老舊日光燈即將燒毀的高頻電流嗡鳴，每隔七秒突然陷入一秒絕對死寂',
-    '空蕩走廊盡頭規律滴落在生鏽鐵桶上的水滴聲，每一滴之間夾雜極微弱的金屬刮擦回音',
-    '遠處高架橋重型卡車經過引發的持續低頻玻璃震動，襯著室內老式掛鐘乾澀的秒針卡頓聲',
-    '十幾台自助洗衣機滾筒不同步旋轉的悶沉拍打聲，偶爾插進一枚硬幣掉在磁磚上越轉越快的清脆滾動聲',
-    '冷氣室外機軸承老化的規律金屬敲擊聲（每分鐘精準 68 下），與人物越來越急促的憋氣呼吸錯拍',
-    '暴雨狂打鐵皮屋頂形成一片壓迫白噪音，唯獨在雷聲炸響前兩秒會詭異地突然完全靜音',
-    '老式點陣印表機刺耳來回列印的機械嘶叫，與撕下報表紙時乾脆俐落的紙張纖維斷裂聲',
-    '空無一人的地下停車場通風抽風機低吼，背景深處間歇傳來不知哪層樓鐵捲門緩慢拉下的沉重震響',
-    '便利商店自動門感應叮咚聲不斷誤觸重播，音調因電壓不穩越變越慢、越變越低沉走音',
-    '收音機停在無電台頻段的沙沙靜電底噪，每隔十五秒似乎夾雜半秒聽不清內容的人聲廣播片段',
-    '潮濕橡膠鞋底踩在剛打蠟地板上的黏膩摩擦聲，每次停步後都能聽見牆壁水管裡沉悶的水槌撞擊',
-    '耳鳴般銳利的 4000Hz 單音持續拉長，蓋過所有中頻對話，只剩下杯子放回桌面時的沉重悶響',
-    '工業冰櫃壓縮機啟動前的劇烈抖動與長鳴，突然切斷瞬間留下的巨大耳壓真空感',
-    '生鏽吊扇葉片每轉一圈就發出「咯噠」一聲乾響，隨著轉速忽快忽慢像某種瀕死節拍器',
-    '遠方平交道警告鈴聲透過厚重雙層氣密窗悶悶滲入，與手指焦躁反覆敲擊塑膠桌面的急促節奏疊合',
-    '大量細小保麗龍球或乾沙在密閉紙箱裡緩慢滑動的細碎沙沙聲，像有人在牆壁夾層裡翻身',
-    '老舊電梯鋼索升起時的沉重絞盤呻吟，每經過一個樓層就伴隨一聲尖銳的金屬門鎖摩擦',
-    '深夜巷口變電箱低沉的 60Hz 交流電哼鳴，突然被一聲極近距離的鋁罐捏扁爆裂聲打破',
-    '大量傳真機撥號握手失敗的尖銳數位雜音，夾雜鍵盤空白鍵被反覆重擊的暴躁節奏',
-    '溫熱湯鍋在小火上發出黏稠氣泡噗嚕破裂的緩慢聲響，與屋外消防車由遠而近卻又轉彎離去的警笛聲',
-    '強風灌進老舊鋁門窗縫隙發出的淒厲口哨長嘯，窗框每隔幾秒就劇烈撞擊一次像有人試圖撬開',
-    '醫療血氧監測儀穩定冰冷的單調嗶聲，突然漏掉一拍後以雙倍快節奏失控狂響',
+    {
+      zh: '老舊日光燈即將燒毀的高頻電流嗡鳴，每隔七秒突然陷入一秒絕對死寂',
+      en: 'synesthetic tension of a dying fluorescent tube hum punctuated by sudden abrupt visual silence',
+    },
+    {
+      zh: '空蕩走廊盡頭規律滴落在生鏽鐵桶上的水滴聲，每一滴之間夾雜極微弱的金屬刮擦回音',
+      en: 'sparse rhythmic visual spacing evoking solitary water drops echoing inside a rusty metal bucket',
+    },
+    {
+      zh: '遠處高架橋重型卡車經過引發的持續低頻玻璃震動，襯著室內老式掛鐘乾澀的秒針卡頓聲',
+      en: 'subtle vibrating micro-jitter tension paired with rigid ticking clockwork visual cadence',
+    },
+    {
+      zh: '十幾台自助洗衣機滾筒不同步旋轉的悶沉拍打聲，偶爾插進一枚硬幣掉在磁磚上越轉越快的清脆滾動聲',
+      en: 'repeating asynchronous circular visual motifs interrupted by one sharp tiny focal glint',
+    },
+    {
+      zh: '冷氣室外機軸承老化的規律金屬敲擊聲（每分鐘精準 68 下），與人物越來越急促的憋氣呼吸錯拍',
+      en: 'off-beat mechanical visual rhythm contrasting rigid repeating architecture against tense claustrophobic posture',
+    },
+    {
+      zh: '暴雨狂打鐵皮屋頂形成一片壓迫白噪音，唯獨在雷聲炸響前兩秒會詭異地突然完全靜音',
+      en: 'dense textured visual noise abruptly giving way to an eerie breathless negative-space pause',
+    },
+    {
+      zh: '老式點陣印表機刺耳來回列印的機械嘶叫，與撕下報表紙時乾脆俐落的紙張纖維斷裂聲',
+      en: 'sharp horizontal linear texture strokes juxtaposed with a crisp torn-paper visual break',
+    },
+    {
+      zh: '空無一人的地下停車場通風抽風機低吼，背景深處間歇傳來不知哪層樓鐵捲門緩慢拉下的沉重震響',
+      en: 'heavy oppressive low-frequency emptiness with massive looming architectural weight in the background',
+    },
+    {
+      zh: '便利商店自動門感應叮咚聲不斷誤觸重播，音調因電壓不穩越變越慢、越變越低沉走音',
+      en: 'uncanny slightly off-kilter repetition and drooping distorted motif rhythm',
+    },
+    {
+      zh: '收音機停在無電台頻段的沙沙靜電底噪，每隔十五秒似乎夾雜半秒聽不清內容的人聲廣播片段',
+      en: 'fine tactile static grain across the frame hiding a half-legible mysterious visual signal',
+    },
+    {
+      zh: '潮濕橡膠鞋底踩在剛打蠟地板上的黏膩摩擦聲，每次停步後都能聽見牆壁水管裡沉悶的水槌撞擊',
+      en: 'tactile damp squeaky surface contrast with heavy concealed structural tension behind the walls',
+    },
+    {
+      zh: '耳鳴般銳利的 4000Hz 單音持續拉長，蓋過所有中頻對話，只剩下杯子放回桌面時的沉重悶響',
+      en: 'piercing razor-thin visual focus isolating one heavy grounded object amid numbing blank space',
+    },
+    {
+      zh: '工業冰櫃壓縮機啟動前的劇烈抖動與長鳴，突然切斷瞬間留下的巨大耳壓真空感',
+      en: 'sudden vacuum-like stillness and heavy pressurized negative space surrounding cold boxy geometry',
+    },
+    {
+      zh: '生鏽吊扇葉片每轉一圈就發出「咯噠」一聲乾響，隨著轉速忽快忽慢像某種瀕死節拍器',
+      en: 'uneven hypnotic rotational cadence and dry weathered motion cues',
+    },
+    {
+      zh: '遠方平交道警告鈴聲透過厚重雙層氣密窗悶悶滲入，與手指焦躁反覆敲擊塑膠桌面的急促節奏疊合',
+      en: 'distant muffled warning-signal rhythm layered over restless staccato foreground detail',
+    },
+    {
+      zh: '大量細小保麗龍球或乾沙在密閉紙箱裡緩慢滑動的細碎沙沙聲，像有人在牆壁夾層裡翻身',
+      en: 'creeping granular micro-texture hinting at hidden movement just behind thin surfaces',
+    },
+    {
+      zh: '老舊電梯鋼索升起時的沉重絞盤呻吟，每經過一個樓層就伴隨一聲尖銳的金屬門鎖摩擦',
+      en: 'taut vertical cable tension punctuated by sharp repeating horizontal floor-line intervals',
+    },
+    {
+      zh: '深夜巷口變電箱低沉的 60Hz 交流電哼鳴，突然被一聲極近距離的鋁罐捏扁爆裂聲打破',
+      en: 'quiet humming nocturnal stillness shattered by one crumpled sharp foreground focal event',
+    },
+    {
+      zh: '大量傳真機撥號握手失敗的尖銳數位雜音，夾雜鍵盤空白鍵被反覆重擊的暴躁節奏',
+      en: 'agitated staccato line-work and frantic mechanical repetition',
+    },
+    {
+      zh: '溫熱湯鍋在小火上發出黏稠氣泡噗嚕破裂的緩慢聲響，與屋外消防車由遠而近卻又轉彎離去的警笛聲',
+      en: 'slow domestic simmering calm juxtaposed against passing distant red-alert tension outside',
+    },
+    {
+      zh: '強風灌進老舊鋁門窗縫隙發出的淒厲口哨長嘯，窗框每隔幾秒就劇烈撞擊一次像有人試圖撬開',
+      en: 'howling directional wind-shear lines rattling rigid window framing',
+    },
+    {
+      zh: '醫療血氧監測儀穩定冰冷的單調嗶聲，突然漏掉一拍後以雙倍快節奏失控狂響',
+      en: 'clinical steady horizontal pulse rhythm suddenly breaking into frantic doubled graphic spikes',
+    },
+  ],
+
+  // --- V2.1 新增：用途載體 av_target_canvas（14 條，遊戲模式自動隱藏且不寫入） ---
+  av_target_canvas: [
+    {
+      zh: '12 吋獨立音樂黑膠唱片方形封面（Vinyl Album Cover），保留俐落版面呼吸感與標誌性視覺圖騰',
+      en: 'square 12-inch indie vinyl album cover illustration with iconic graphic centerpiece and clean breathing room',
+    },
+    {
+      zh: '藝術戲院獨立電影 A2 直式印刷海報（Festival Film Poster），上方或下方刻意預留純淨標題留白區',
+      en: 'vertical indie art-house festival film poster composition with intentional negative space reserved for title typography',
+    },
+    {
+      zh: '精裝成人寓言繪本橫向跨頁插畫（Picture Book Double-Page Spread），左右頁具備強烈敘事動線',
+      en: 'wide horizontal hardcover fable picture-book double-page spread illustration with strong left-to-right narrative flow',
+    },
+    {
+      zh: '獨立遊戲 Steam 商店頁橫式主視覺關鍵圖（Indie Game Key Art），主體輪廓在縮圖尺寸依然一眼可辨',
+      en: 'horizontal indie game key art illustration with bold readable silhouette and clear focal hierarchy at thumbnail scale',
+    },
+    {
+      zh: '紐約客風格文學雜誌封面插畫（Editorial Magazine Cover），以單一犀利視覺隱喻道破整篇專題',
+      en: 'witty editorial literary magazine cover illustration distilling the entire concept into one sharp visual metaphor',
+    },
+    {
+      zh: '精緻桌遊卡牌插畫（Tabletop Boardgame Card Art），直式畫框內高度凝練核心物件與角色動作',
+      en: 'vertical tabletop boardgame card illustration tightly framing the iconic subject and dramatic action',
+    },
+    {
+      zh: '復古博物學百科全書解剖圖鑑頁（Illustrated Field Guide Plate），搭配工整邊框與局部細節視角',
+      en: 'vintage illustrated natural-history field guide plate with neat graphic margins and specimen-like clarity',
+    },
+    {
+      zh: '當代藝廊個展限量絹印版畫（Limited-Edition Gallery Art Print），四邊保留手撕紙邊白框感',
+      en: 'limited-edition contemporary gallery art print framed with clean paper margin border',
+    },
+    {
+      zh: '獨立圖像小說（Graphic Novel）高張力單頁全幅跨格（Full-Page Splash Panel），極具戲劇定格感',
+      en: 'dramatic full-page graphic novel splash illustration frozen at peak narrative tension',
+    },
+    {
+      zh: '奇幻／科幻概念美術環境設定集跨頁（Environment Concept Art Plate），強調空間尺度與世界觀細節',
+      en: 'widescreen concept art environment design plate emphasizing architectural scale and worldbuilding props',
+    },
+    {
+      zh: '復古火柴盒與郵票收藏級迷你插畫（Vintage Matchbox / Stamp Graphic），極致精簡線條與大膽色塊',
+      en: 'collectible vintage matchbox label graphic illustration with ultra-distilled shapes and punchy limited colors',
+    },
+    {
+      zh: '獨立劇團舞台美術定裝與佈景概念圖（Theatrical Stage Set Design），呈現完整鏡框式舞台深度',
+      en: 'theatrical stage set design concept illustration framed like a proscenium theater box',
+    },
+    {
+      zh: '文學翻譯小說精裝書封（Literary Book Jacket Illustration），象徵性物件與強烈情緒留白並重',
+      en: 'literary fiction hardcover book jacket illustration balancing a symbolic centerpiece with moody negative space',
+    },
+    {
+      zh: '博物館特展摺頁主視覺橫幅（Museum Exhibition Banner），兼具知性秩序與荒謬怪奇吸引力',
+      en: 'contemporary museum exhibition key visual banner balancing editorial order with uncanny intrigue',
+    },
+  ],
+
+  // --- V2.1 新增：進階構圖巧思 av_comp_twist（14 條，預設關閉） ---
+  av_comp_twist: [
+    {
+      zh: '畫中畫多重門框嵌套（Frame-Within-a-Frame），透過三層重疊門窗或拱廊把視線死死鎖進最深處焦點',
+      en: 'nested frame-within-a-frame composition layering three doorways or windows to tunnel attention toward the deep focal point',
+    },
+    {
+      zh: '漫畫分鏡破格技法：主體物件或陰影刻意衝破內框邊界，伸入四周純淨紙白邊框中',
+      en: 'border-breaking graphic composition where the key subject or shadow bursts outside an inner panel frame into the clean margin',
+    },
+    {
+      zh: '極端負空間壓迫（85% 留白）：將唯一關鍵人物與異物擠在畫面右下角 15% 區域，剩餘全為單純質地留白',
+      en: 'extreme 85% negative-space composition isolating the tiny subject and anomaly in the lower-right corner',
+    },
+    {
+      zh: '左右二分鏡面因果對照：畫面中線一刀切開「表面日常」與「底下真相／反轉狀態」，兩側完全對稱呼應',
+      en: 'strict vertical split-screen diptych composition mirroring mundane surface on one half against uncanny truth on the other',
+    },
+    {
+      zh: '剪影負空間雙關（Figure-Ground Illusion）：背景建築空隙或陰影輪廓本身暗藏第二個關鍵意象',
+      en: 'clever figure-ground negative-space illusion where background gaps or shadows subtly form a second symbolic shape',
+    },
+    {
+      zh: 'S 型蛇形視線導引陷阱：讓管線、排隊人群或光帶沿著 S 曲線把視線一步步引向藏在角落的詭異細節',
+      en: 'winding S-curve visual pathway using pipes, queues, or light ribbons to guide the eye toward a hidden unsettling detail',
+    },
+    {
+      zh: '前景巨型剪影窺視遮罩（Foreground Vignette Mask）：前景 40% 被深色不規則物件切角包圍，營造貼身現場感',
+      en: 'heavy dark foreground silhouette mask framing 40% of the edges to create immediate voyeuristic depth',
+    },
+    {
+      zh: '反重力垂直翻轉空間：上下地平線顛倒或 90 度旋轉建築結構，讓觀者第一秒產生空間失重錯覺',
+      en: 'disorienting gravity-defying 90-degree rotated architectural layout creating instant spatial vertigo',
+    },
+    {
+      zh: '極端前景微小物 × 背景巨物尺度對撞：一公分高的日常小物佔滿前景焦點，襯托遠方百公尺巨型異象',
+      en: 'extreme scale juxtaposition placing a tiny everyday prop huge in foreground against a colossal distant anomaly',
+    },
+    {
+      zh: '同心圓靶心式構圖（Concentric Target Framing），所有結構線與物件呈放射狀環繞正中央唯一異物',
+      en: 'hypnotic concentric bullseye composition with radiating lines and props orbiting one dead-center anomaly',
+    },
+    {
+      zh: '多時間點同框連續殘影（Chronophotographic Sequence），同一個角色在單一場景中同時呈現三個連續動作階段',
+      en: 'stylized simultaneous narrative sequence showing the same figure across three consecutive beat positions within one unified scene',
+    },
+    {
+      zh: '強迫性九宮格物件陳列（Knolling Specimen Grid）混入一件徹底破壞秩序的活體或異常破口',
+      en: 'obsessive knolling grid arrangement of orderly items disrupted by one chaotic anomalous intrusion',
+    },
+    {
+      zh: '強烈對角線張力切割（Dynamic Diagonal Slash），用樓梯、陰影或裂縫將畫面斜切成冷暖兩個敵對陣營',
+      en: 'bold diagonal compositional slash dividing the canvas into two opposing warm and cool visual territories',
+    },
+    {
+      zh: '底部切斷式隱匿構圖：故意只呈現人物頸部以下或物件局部細節，把最關鍵的表情留在畫外迫使觀眾腦補',
+      en: 'deliberately cropped composition showing only hands, torso, and props while keeping faces outside the frame to heighten suspense',
+    },
+  ],
+
+  // =========================================================================
+  // 8. 遊戲模式雙核引擎：專屬玩法機制 3 槽（每槽 18 條）
+  // =========================================================================
+  game_verb: [
+    '單鍵蓄力反作用力位移：玩家沒有方向鍵，只能靠「開火或排氣的後座力」把自己彈向反方向',
+    '裁切與拼貼畫面空間：滑鼠拖曳框選場景中的任一塊矩形，直接剪下並貼到別處當作踏板或掩體',
+    '強制憋氣與換氣節奏：按住按鍵可讓時間變慢並穿過危險，但放開換氣瞬間會發出巨響暴露位置',
+    '雙極磁吸切換：單鍵在「強力排斥」與「強力吸引」間切換，把敵人子彈與場地廢鐵甩成武器',
+    '視線遮蔽手電筒：只有照亮的地方會呈現真實物理碰撞，刻意關燈反而能直接穿過某些障礙物',
+    '實體牽繩甩尾：玩家與一顆沉重異物被彈性繩索綁在一起，靠急轉彎與煞車把異物當流星錘甩出去',
+    '聲音分貝操控：所有操作都會製造不同半徑的聲波圓環，必須用輕點與長按精準控制不驚動警戒區',
+    '時間倒帶殘影合作：隨時可將自己倒帶三秒，但原本時間線的殘影仍會照舊執行動作與你同步觸發機關',
+    '體重與浮力即時切換：按住鍵變重砸穿地板並抗風，放開瞬間變輕浮起隨氣流飄移',
+    '印章蓋印規則賦予：把有限的幾枚物理標籤印章（如「滑溜」「易碎」「反向」）直接蓋在場地物件上',
+    '單向瞄準鎖死移動：角色只能朝滑鼠指向的單一方向前進，想轉彎必須撞牆反彈或拉住鉤爪繞圈',
+    '節拍空拍反擊：不能在節拍點上攻擊，唯有在音樂突然靜音的「空拍縫隙」按下才觸發致命爆擊',
+    '熱量轉移觸碰：觸摸高溫物件吸收熱能充能，過熱前必須碰觸冰冷機關或敵人把熱量甩出去',
+    '鏡頭縮放改變物理尺寸：用滾輪放大畫面時，主角相對變小能鑽縫隙；縮小畫面時能一步跨過深淵',
+    '雙手獨立失衡操控：左鍵只控制左腳／左手、右鍵只控制右腳／右手，在狼狽失衡中硬撐完成高難度搬運',
+    '記憶擦除筆刷：用游標塗抹擦掉場上剛發生的危險軌跡，但每擦一次也會同步抹掉一條安全地板',
+    '延遲三秒指令預排：無法即時反應，所有動作都會在按下三秒後才觸發，逼迫玩家永遠活在三秒前的預判裡',
+    '折疊畫布對齊：把整個 2D 關卡像紙張一樣從中線對折，讓原本遙遠的起點與終點短暫重疊',
+  ],
+
+  game_rule: [
+    '血量越高移動越慢、體積越笨重；瀕死只剩 1 滴血時反而進入極速無敵穿牆狀態',
+    '所有敵人只有在「玩家視線或游標移開牠們」的那一瞬間才會移動，盯著看時牠們是無害雕像',
+    '金幣與分數同時也是你的護盾與負重，撿越多跳越低，想跳過深淵必須忍痛沿路把分數撒掉',
+    '你不能直接傷害敵人，所有敵人只會被「另一隻敵人的攻擊」或「你留下的場景陷阱」消滅',
+    '每次成功擊敗目標，該目標的某項能力會永久感染到關卡地形上，讓場地越來越失控',
+    '場上沒有固定地板，唯有你剛剛走過並留下腳印的地方才會凝固成實體，三秒後隨即崩塌',
+    '攻擊鍵與治療鍵是同一顆按鍵：打中敵人會同時替遠方某個倒數計時器加速',
+    '你所保護的脆弱目標會主動往最危險的地方逃跑，你必須用聲響或障礙物「反向驅趕」它',
+    '所有武器與道具都沒有冷卻時間，但每使用一次就會永久縮小整個遊戲視窗的可視邊界',
+    '場地中的「死亡紀錄」不會消失，你上一局死掉的屍體與子彈會原封不動留在這局變成階梯或路障',
+    '分數不是越高越好，關卡要求你抵達終點時分數必須「精準等於目標數字」，多一分少一分皆算失敗',
+    '敵我雙方共享同一條能量條：你越節省不用技能，敵人能揮霍的攻擊能量就越充沛',
+    '只要角色完全靜止不動，周圍的世界時間就會停止；只要你挪動一像素，彈幕與危機同步推進',
+    '所有道具在拾取後會開始「腐敗變質」，原本的補血藥十秒後會變成劇毒炸彈，必須趁變質瞬間丟給敵人',
+    '地圖上所有開關都是「雙向連坐」：打開一扇逃生門的同時，必定會釋放另一間牢房裡的威脅',
+    '你只能聽見聲音或看見微弱雷達波紋，唯有在敵人發動攻擊的瞬間，閃光才會照亮整張地圖 0.3 秒',
+    '每次升級強化都不是三選一加能力，而是「三選一接受一個殘酷詛咒」來換取誇張的單項數值暴漲',
+    '玩家的滑鼠游標本身也是一個實體碰撞物件，會把場景中的輕量機關與敵人撞飛',
+  ],
+
+  game_loop_risk: [
+    '越深入險區倍率越高，但必須活著把戰利品親自搬回起點蓋章才算數；一旦貪心中途陣亡，本趟全數歸零',
+    '你可以隨時「典當」自己的一項基礎操作能力（如跳躍、煞車、視野）來換取瞬間清場或續命',
+    '連擊計數越高收益越誇張，但連擊越久畫面畸變與音樂走音越劇烈，逼你在失控前主動煞車結算',
+    '照明燃料同時也是你的唯一武器彈藥：射越多周圍越黑，省彈藥則會被黑暗裡的敵人包圍',
+    '每撐過 15 秒可選擇立刻領獎撤退，或按下「加碼翻倍」讓場地同時多套用一條全新荒謬規則',
+    '你的時間倒數同時也是你的貨幣：可主動花費剩餘秒數購買強力道具，把自己逼進只剩 5 秒的極限走鋼索',
+    '越接近危險邊緣擦彈（Graze），充能速度越快；乖乖躲在安全區反而會因為能量枯竭而慢性死亡',
+    '場上會隨機出現高價值的「違禁異物」，扛著它會持續吸引全場仇恨且無法開火，但撐過 10 秒就翻盤',
+    '每次過關可免費修復破損裝備，或刻意帶著殘缺故障狀態進入下一關以觸發 300% 危險紅利',
+    '你可以向未來的自己「預支」三秒無敵爆發，但十秒後必須強制償還三秒完全無法移動的硬直債',
+    '每個區域的資源有限且會互相吞噬，若不趕在競爭者（或腐化蔓延）之前出手搶收，整區就會永久荒廢',
+    '你可以隨時按鍵「超頻」讓全部得分與速度變成兩倍，但超頻狀態一旦開啟就無法手動關閉直到該波結束',
+    '攜帶越多重物分數越高，但每多背一件就會在移動時掉出暴露行蹤的聲響與痕跡',
+    '安全存檔點需要消耗你身上最高價值的稀缺道具才能啟動：要保留戰力硬闖，還是花重本買保險？',
+    '擊殺敵人會讓你的「污染值」上升：污染越高攻擊越痛，但超過 80% 時操作左右方向會間歇反轉',
+    '每次失敗重來都會保留一點點永久進度，但整個世界的物價與敵人警覺度也會隨你的重試次數永久墊高',
+    '你可以選擇幫陌生 NPC 解除危機換取未知隨機回報，但救援過程會讓你的逃生倒數直接腰斬',
+    '把剛打到的高分籌碼押在下一波「盲抽突變事件」上，成功直接晉級，失敗則連上一波本金一起沒收',
+  ],
+
+  // =========================================================================
+  // 9. 卡關破冰模式專屬：破局約束牌（18 條 Oblique 風格約束）
+  // =========================================================================
+  unblock_constraint: [
+    '把你目前專案裡「最用心設計、最捨不得動的主角或核心功能」退居次要位置，改讓原本的配角或副作用當主角',
+    '強制刪掉整個概念裡「最合理、最安全」的那一半解釋，只留下最荒謬卻最有畫面感的那一半硬撐到底',
+    '把整個專案最依賴的核心資源（時間、金錢、體力或空間）反轉成「越多反而越危險的負債」',
+    '將場景尺度極端縮小十倍或放大十倍：如果原本是宏大史詩，強迫它全發生在一間 3 坪無窗房間裡',
+    '抽掉所有「語言對白與文字說明」：強迫你在零台詞、零教學文字的情況下，只靠物件與動作講完這件事',
+    '引入一個極度平庸、講究流程與蓋章的公家機關或日常商業制度，讓原本的奇幻／酷炫設定被迫走行政程序',
+    '把時間軸往後快轉三年：不要講這件事「剛發生的驚奇」，改講大家已經習以為常、甚至開始拿來偷懶套利的日常',
+    '強迫加入一個無法取消的「物理延遲（3 秒、24 小時或 7 天）」，讓因果不再即時兌現',
+    '把原本屬於「單人英雄／單一主體」的處境，改成兩個彼此互相猜忌、卻被綁在一起不得不配合的關係',
+    '規定整個畫面或系統中「只能有一樣東西是彩色的／可互動的」，其餘 90% 徹底剝奪存在感',
+    '將原本用來「解決問題的工具」，改成同時也在「製造更大災難的元兇」',
+    '改從「事後負責清理殘局的基層人員」視角重新切入這個專案，徹底捨棄當事人的第一人稱視角',
+    '設定一個殘酷的「公開可見度」：原本私密進行的行為，現在被迫在眾目睽睽且完全不能露餡的場合執行',
+    '拿掉所有現代數位與高科技捷徑，強迫這件事只能靠純類比、手工、紙本或粗笨機械完成',
+    '把原本線性推進的節奏打碎，強制規定每經過固定週期就會發生一次「不可抗力的全場重置或斷電」',
+    '故意保留一個明顯「修不好、設計不良的瑕疵」，讓整個作品的魅力建立在人們如何繞過這個瑕疵求生',
+    '把你最想藏起來的「開發／創作限制（如素材少、沒動畫、只有單一場景）」直接升格成世界觀的最高鐵律',
+    '反轉情緒底色：如果原本太沉重說教，強迫注入極端荒謬的黑色幽默；如果原本太輕浮，塞入一個刺痛的真實代價',
   ],
 };
+

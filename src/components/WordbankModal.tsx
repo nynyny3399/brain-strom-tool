@@ -1,96 +1,75 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   Check,
   Copy,
   Download,
+  Image as ImageIcon,
   Plus,
   RotateCcw,
+  ShieldAlert,
   Sparkles,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
-import { ALL_SLOT_DEFINITIONS, CORE_ENGINES } from '../data/engines';
+import {
+  ALL_SLOT_DEFINITIONS,
+  SLOT_DEFINITION_MAP,
+  WORDBANK_MODAL_GROUPS,
+} from '../data/engines';
 import { SlotKey, WordbankData } from '../types/foundry';
 import {
+  buildReferenceDeconstructPrompt,
   buildRestockPrompt,
+  compactEntry,
   countTotalEntries,
-  validateAndMergeWordbankJson,
+  getEntryEn,
+  getEntryNote,
+  getEntryZh,
+  ImportValidationResult,
+  validateAndMergeImportJson,
 } from '../utils/wordbankStorage';
 
 interface WordbankModalProps {
   isOpen: boolean;
-  wordbank: WordbankData;
   onClose: () => void;
-  onUpdateWordbank: (next: WordbankData) => void;
+  wordbank: WordbankData;
+  onUpdateWordbank: (nextWordbank: WordbankData) => void;
   onResetWordbank: () => void;
 }
 
-type ModalTab = 'restock' | 'import' | 'browse' | 'export';
-
-async function copyString(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fallback
-  }
-  try {
-    const el = document.createElement('textarea');
-    el.value = text;
-    el.setAttribute('readonly', '');
-    el.style.position = 'fixed';
-    el.style.opacity = '0';
-    document.body.appendChild(el);
-    el.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(el);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
-function getSlotGroupLabel(slotKey: SlotKey): string {
-  for (const engine of CORE_ENGINES) {
-    const match = engine.slots.find((s) => s.key === slotKey);
-    if (match) return `${engine.name} · ${match.label}`;
-  }
-  if (slotKey === 'wildcard') return 'Wildcard · 強制異物／荒謬變數';
-  const avMatch = ALL_SLOT_DEFINITIONS.find((s) => s.key === slotKey);
-  return avMatch ? `視聽公式 · ${avMatch.label}` : slotKey;
-}
+type ModalTab = 'browse' | 'restock' | 'import' | 'backup';
+type RestockKind = 'standard' | 'deconstruct';
 
 export const WordbankModal: React.FC<WordbankModalProps> = ({
   isOpen,
-  wordbank,
   onClose,
+  wordbank,
   onUpdateWordbank,
   onResetWordbank,
 }) => {
-  const [activeTab, setActiveTab] = useState<ModalTab>('restock');
+  const [activeTab, setActiveTab] = useState<ModalTab>('browse');
+  const [selectedSlot, setSelectedSlot] = useState<SlotKey>('av_style_2d');
 
-  // Restock tab state
+  // 新增單條詞庫欄位
+  const [newZh, setNewZh] = useState('');
+  const [newEn, setNewEn] = useState('');
+  const [newNote, setNewNote] = useState('');
+  const [addError, setAddError] = useState<string | null>(null);
+
+  // 補貨 Prompt
+  const [restockKind, setRestockKind] = useState<RestockKind>('standard');
   const [restockTarget, setRestockTarget] = useState<'all' | SlotKey>('all');
   const [copiedRestock, setCopiedRestock] = useState(false);
 
-  // Import tab state
+  // 匯入 JSON
   const [importText, setImportText] = useState('');
-  const [importFeedback, setImportFeedback] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importResult, setImportResult] =
+    useState<ImportValidationResult | null>(null);
 
-  // Browse tab state
-  const [selectedSlot, setSelectedSlot] = useState<SlotKey>('whatif_law');
-  const [newEntryText, setNewEntryText] = useState('');
-  const [entryError, setEntryError] = useState<string | null>(null);
-
-  // Export & Reset tab state
+  // 備份與重設
   const [copiedExport, setCopiedExport] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetDoneNotice, setResetDoneNotice] = useState(false);
@@ -104,11 +83,18 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const totalCount = useMemo(() => countTotalEntries(wordbank), [wordbank]);
-  const restockPrompt = useMemo(
-    () => buildRestockPrompt(restockTarget),
-    [restockTarget]
+  const totalEntries = useMemo(() => countTotalEntries(wordbank), [wordbank]);
+  const selectedSlotDef = SLOT_DEFINITION_MAP[selectedSlot];
+  const selectedEntries = wordbank[selectedSlot] ?? [];
+
+  const restockPromptText = useMemo(
+    () =>
+      restockKind === 'standard'
+        ? buildRestockPrompt(restockTarget)
+        : buildReferenceDeconstructPrompt(restockTarget),
+    [restockKind, restockTarget]
   );
+
   const exportedJson = useMemo(
     () => JSON.stringify(wordbank, null, 2),
     [wordbank]
@@ -116,107 +102,96 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleCopyRestock = async () => {
-    const ok = await copyString(restockPrompt);
-    if (ok) {
-      setCopiedRestock(true);
-      window.setTimeout(() => setCopiedRestock(false), 2200);
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
     }
+  };
+
+  const handleAddEntry = (e: React.FormEvent) => {
+    e.preventDefault();
+    const zh = newZh.trim();
+    if (!zh) {
+      setAddError('請先輸入繁體中文詞條（zh）。');
+      return;
+    }
+    const duplicate = selectedEntries.some((item) => getEntryZh(item) === zh);
+    if (duplicate) {
+      setAddError('此槽位中已存在完全相同的中文詞條。');
+      return;
+    }
+
+    const entry = compactEntry({
+      zh,
+      en: newEn.trim() || undefined,
+      note: newNote.trim() || undefined,
+    });
+
+    const next: WordbankData = {
+      ...wordbank,
+      [selectedSlot]: [entry, ...selectedEntries],
+    };
+    onUpdateWordbank(next);
+    setNewZh('');
+    setNewEn('');
+    setNewNote('');
+    setAddError(null);
+  };
+
+  const handleDeleteEntry = (zhToDelete: string) => {
+    if (selectedEntries.length <= 1) {
+      setAddError('每個槽位至少需保留 1 筆詞條，以免抽卡空白。');
+      return;
+    }
+    const next: WordbankData = {
+      ...wordbank,
+      [selectedSlot]: selectedEntries.filter(
+        (item) => getEntryZh(item) !== zhToDelete
+      ),
+    };
+    onUpdateWordbank(next);
+    setAddError(null);
+  };
+
+  const handleCopyRestock = async () => {
+    await copyToClipboard(restockPromptText);
+    setCopiedRestock(true);
+    window.setTimeout(() => setCopiedRestock(false), 2000);
   };
 
   const handleMergeImport = () => {
-    const result = validateAndMergeWordbankJson(importText, wordbank);
-    if (!result.ok || !result.mergedWordbank) {
-      setImportFeedback({
-        type: 'error',
-        message: result.error ?? '匯入失敗，請檢查 JSON 格式。',
-      });
-      return;
-    }
-
-    onUpdateWordbank(result.mergedWordbank);
-    const ignoredNote =
-      result.ignoredKeys.length > 0
-        ? `（已略過未辨識鍵名：${result.ignoredKeys.join('、')}）`
-        : '';
-
-    if (result.addedCount === 0) {
-      setImportFeedback({
-        type: 'success',
-        message: `格式驗證通過，但輸入的 ${result.duplicateCount} 條詞彙都已存在詞庫中，未重複新增。${ignoredNote}`,
-      });
-    } else {
-      setImportFeedback({
-        type: 'success',
-        message: `成功合併新增 ${result.addedCount} 條專家詞條至 ${result.affectedSlots.length} 個槽位${
-          result.duplicateCount > 0 ? `（略過 ${result.duplicateCount} 條重複項）` : ''
-        }，已自動儲存至瀏覽器 localStorage。${ignoredNote}`,
-      });
-      setImportText('');
-    }
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setImportText(reader.result);
-        setImportFeedback(null);
+    const result = validateAndMergeImportJson(importText, wordbank);
+    setImportResult(result);
+    if (result.ok && result.mergedWordbank) {
+      onUpdateWordbank(result.mergedWordbank);
+      if (result.addedCount > 0) {
+        setImportText('');
       }
-    };
-    reader.readAsText(file, 'utf-8');
-    e.target.value = '';
-  };
-
-  const handleAddSingleEntry = () => {
-    const trimmed = newEntryText.trim();
-    if (!trimmed) {
-      setEntryError('請輸入具體詞條內容。');
-      return;
     }
-    const currentList = wordbank[selectedSlot];
-    if (currentList.includes(trimmed)) {
-      setEntryError('此槽位已存在完全相同的詞條。');
-      return;
-    }
-    const next: WordbankData = {
-      ...wordbank,
-      [selectedSlot]: [trimmed, ...currentList],
-    };
-    onUpdateWordbank(next);
-    setNewEntryText('');
-    setEntryError(null);
-  };
-
-  const handleDeleteEntry = (slotKey: SlotKey, entry: string) => {
-    const currentList = wordbank[slotKey];
-    if (currentList.length <= 1) return;
-    const next: WordbankData = {
-      ...wordbank,
-      [slotKey]: currentList.filter((item) => item !== entry),
-    };
-    onUpdateWordbank(next);
   };
 
   const handleCopyExport = async () => {
-    const ok = await copyString(exportedJson);
-    if (ok) {
-      setCopiedExport(true);
-      window.setTimeout(() => setCopiedExport(false), 2200);
-    }
+    await copyToClipboard(exportedJson);
+    setCopiedExport(true);
+    window.setTimeout(() => setCopiedExport(false), 2000);
   };
 
   const handleDownloadExport = () => {
     const blob = new Blob([exportedJson], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `seed-foundry-wordbank-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `seed-foundry-wordbank-v2-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
     URL.revokeObjectURL(url);
   };
 
@@ -224,64 +199,62 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
     onResetWordbank();
     setConfirmingReset(false);
     setResetDoneNotice(true);
-    window.setTimeout(() => setResetDoneNotice(false), 2500);
+    window.setTimeout(() => setResetDoneNotice(false), 3000);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-4 backdrop-blur-[2px]"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-6 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="wordbank-modal-title"
+      aria-label="詞庫管理與 AI 補貨中心"
     >
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl">
+      <div className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-2 border-slate-400 bg-white shadow-2xl">
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4">
-          <div>
-            <h2
-              id="wordbank-modal-title"
-              className="text-lg font-bold tracking-tight text-zinc-900"
-            >
-              詞庫管理與零成本補貨系統
-            </h2>
-            <p className="mt-0.5 text-xs text-zinc-500 tabular-nums">
-              目前共收錄 {totalCount.toLocaleString()} 條專家級詞彙 · 涵蓋 20 個獨立槽位 · 自動儲存於本機 localStorage
-            </p>
+        <div className="flex items-center justify-between gap-4 border-b-2 border-slate-200 bg-slate-50 px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+              <BookOpen className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900">
+                V2.1 雙語詞庫管理與 AI 補貨中心
+              </h2>
+              <p className="text-xs text-slate-600 tabular-nums">
+                共 {ALL_SLOT_DEFINITIONS.length} 個槽位 · 目前收錄{' '}
+                <strong className="text-slate-900">{totalEntries}</strong> 筆詞條（支援 zh / en / 私密 note）
+              </p>
+            </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            aria-label="關閉詞庫管理視窗"
-            className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+            className="rounded-xl border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-900 hover:text-white transition-colors"
+            aria-label="關閉視窗"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Modal Tabs */}
-        <div className="flex flex-wrap items-center gap-1 border-b border-zinc-200 bg-zinc-50/80 px-6 py-2.5">
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-white px-5 py-3">
           {(
             [
-              { id: 'restock', label: 'AI 詞庫補貨 Prompt' },
-              { id: 'import', label: '匯入／合併 JSON' },
-              { id: 'browse', label: '檢視與手動增刪' },
-              { id: 'export', label: '匯出與恢復預設' },
+              { id: 'browse', label: '詞條瀏覽與編輯' },
+              { id: 'restock', label: 'AI 補貨 / 拆圖 Prompt' },
+              { id: 'import', label: 'JSON 匯入合併' },
+              { id: 'backup', label: '備份與還原預設' },
             ] as const
           ).map((tab) => (
             <button
               key={tab.id}
               type="button"
-              onClick={() => {
-                setActiveTab(tab.id);
-                setConfirmingReset(false);
-              }}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              onClick={() => setActiveTab(tab.id)}
+              className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-zinc-900 text-white'
-                  : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
+                  ? 'bg-slate-900 text-white'
+                  : 'border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200'
               }`}
             >
               {tab.label}
@@ -289,27 +262,241 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
           ))}
         </div>
 
-        {/* Modal Body */}
-        <div className="foundry-scroll flex-1 overflow-y-auto px-6 py-5">
-          {/* TAB 1: AI RESTOCK PROMPT */}
-          {activeTab === 'restock' && (
-            <div className="space-y-4">
-              <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 text-xs leading-relaxed text-zinc-600">
-                <p className="font-semibold text-zinc-900">
-                  零成本無限補貨三步驟（無需任何 API Key）
-                </p>
-                <p className="mt-1">
-                  1. 選擇補貨範圍並複製下方標準化提示詞 → 2. 貼到任意外部免費 AI（Gemini / ChatGPT / Claude）產生 30 個全新專家詞條 JSON → 3. 切換到「匯入／合併 JSON」分頁貼上，系統會自動去重並即時併入拉霸池。
-                </p>
+        {/* Tab Body */}
+        <div className="foundry-scroll flex-1 overflow-y-auto p-5">
+          {/* TAB 1: 瀏覽與編輯 */}
+          {activeTab === 'browse' && (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-[260px_1fr]">
+              {/* Slot Sidebar */}
+              <div className="foundry-scroll max-h-[58vh] space-y-4 overflow-y-auto pr-1">
+                {WORDBANK_MODAL_GROUPS.map((group) => (
+                  <div key={group.id} className="space-y-1">
+                    <h3 className="px-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                      {group.title}
+                    </h3>
+                    <div className="space-y-1">
+                      {group.slotKeys.map((key) => {
+                        const def = SLOT_DEFINITION_MAP[key];
+                        const count = wordbank[key]?.length ?? 0;
+                        const active = selectedSlot === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSlot(key);
+                              setAddError(null);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold transition-colors ${
+                              active
+                                ? 'bg-slate-900 text-white'
+                                : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200'
+                            }`}
+                          >
+                            <span className="truncate">{def.label}</span>
+                            <span
+                              className={`rounded-md px-1.5 py-0.5 text-[10px] tabular-nums shrink-0 ${
+                                active
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-white text-slate-600 border border-slate-200'
+                              }`}
+                            >
+                              {count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div className="flex-1">
+              {/* Right Editor + Entry List */}
+              <div className="space-y-4">
+                <div className="rounded-xl border-2 border-slate-300 bg-slate-50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-900">
+                        {selectedSlotDef.label}
+                      </h3>
+                      <p className="text-xs text-slate-600">
+                        {selectedSlotDef.shortHint}
+                      </p>
+                    </div>
+                    <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                      {selectedSlot}
+                    </span>
+                  </div>
+
+                  {/* Add Form */}
+                  <form onSubmit={handleAddEntry} className="mt-3 space-y-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        繁體中文詞條（zh，必填）
+                      </label>
+                      <input
+                        type="text"
+                        value={newZh}
+                        onChange={(e) => setNewZh(e.target.value)}
+                        placeholder="輸入具體、具畫面感或物理細節的繁中詞條..."
+                        className="w-full rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-slate-900"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          精準英文渲染描述（en，
+                          {selectedSlotDef.suggestEnglish ? '建議填寫' : '選填'}）
+                        </label>
+                        <input
+                          type="text"
+                          value={newEn}
+                          onChange={(e) => setNewEn(e.target.value)}
+                          placeholder="e.g. matte gouache texture, bold ink..."
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-slate-900"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-amber-800 mb-1">
+                          私密出處備忘（note，絕不輸出至 Prompt）
+                        </label>
+                        <input
+                          type="text"
+                          value={newNote}
+                          onChange={(e) => setNewNote(e.target.value)}
+                          placeholder="例：參考某作品第 3 章雨夜配色（僅自己看）"
+                          className="w-full rounded-lg border border-amber-300 bg-amber-50/50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-amber-600"
+                        />
+                      </div>
+                    </div>
+
+                    {addError && (
+                      <p className="flex items-center gap-1.5 text-xs font-bold text-red-600">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{addError}</span>
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-extrabold text-white hover:bg-slate-800 transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>新增至「{selectedSlotDef.label}」</span>
+                    </button>
+                  </form>
+                </div>
+
+                {/* Entries List */}
+                <div className="foundry-scroll max-h-[38vh] space-y-2 overflow-y-auto pr-1">
+                  {selectedEntries.map((entry, idx) => {
+                    const zh = getEntryZh(entry);
+                    const en = getEntryEn(entry);
+                    const note = getEntryNote(entry);
+                    return (
+                      <div
+                        key={`${selectedSlot}-${idx}-${zh.slice(0, 12)}`}
+                        className="flex items-start justify-between gap-3 rounded-xl border border-slate-300 bg-white p-3 hover:border-slate-400"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <p className="text-xs font-bold leading-relaxed text-slate-900 break-words">
+                            {zh}
+                          </p>
+                          {en && (
+                            <p className="font-mono text-[11px] text-teal-800 bg-teal-50 border border-teal-200 rounded px-2 py-0.5 break-words">
+                              EN: {en}
+                            </p>
+                          )}
+                          {note && (
+                            <p className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-300 px-2 py-0.5 text-[11px] font-medium text-amber-900">
+                              <ShieldAlert className="h-3 w-3 shrink-0 text-amber-600" />
+                              <span>私密備忘：{note}</span>
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEntry(zh)}
+                          title="刪除此詞條"
+                          className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors shrink-0"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: AI 補貨 / 拆圖 Prompt */}
+          {activeTab === 'restock' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setRestockKind('standard')}
+                  className={`flex items-start gap-3 rounded-xl border-2 p-3.5 text-left transition-all ${
+                    restockKind === 'standard'
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                  }`}
+                >
+                  <Sparkles className="mt-0.5 h-5 w-5 shrink-0" />
+                  <div>
+                    <div className="text-xs font-extrabold">
+                      📦 常規專家詞條補貨 Prompt
+                    </div>
+                    <p
+                      className={`mt-1 text-[11px] ${
+                        restockKind === 'standard'
+                          ? 'text-slate-300'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      請外部 AI 批次產出符合 V2.1 雙語結構（zh + en）的合法 JSON 詞庫。
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setRestockKind('deconstruct')}
+                  className={`flex items-start gap-3 rounded-xl border-2 p-3.5 text-left transition-all ${
+                    restockKind === 'deconstruct'
+                      ? 'border-teal-700 bg-teal-700 text-white'
+                      : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                  }`}
+                >
+                  <ImageIcon className="mt-0.5 h-5 w-5 shrink-0" />
+                  <div>
+                    <div className="text-xs font-extrabold">
+                      🎨 截圖／作品拆解成無名氏詞條 Prompt
+                    </div>
+                    <p
+                      className={`mt-1 text-[11px] ${
+                        restockKind === 'deconstruct'
+                          ? 'text-teal-100'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      貼上參考圖或作品名，去作品名化拆解純技法詞條，並自動把原出處塞進私密 note。
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+                <div className="flex items-center gap-2">
                   <label
                     htmlFor="restock-target-select"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
+                    className="text-xs font-extrabold text-slate-800"
                   >
-                    指定本次補貨目標槽位
+                    目標槽位：
                   </label>
                   <select
                     id="restock-target-select"
@@ -317,12 +504,12 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
                     onChange={(e) =>
                       setRestockTarget(e.target.value as 'all' | SlotKey)
                     }
-                    className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+                    className="rounded-lg border-2 border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-900"
                   >
-                    <option value="all">全部槽位綜合補貨（共產出 30 條）</option>
-                    {ALL_SLOT_DEFINITIONS.map((slot) => (
-                      <option key={slot.key} value={slot.key}>
-                        專攻單槽：{getSlotGroupLabel(slot.key)}（目前 {wordbank[slot.key].length} 條）
+                    <option value="all">全部適用槽位（綜合批次）</option>
+                    {ALL_SLOT_DEFINITIONS.map((def) => (
+                      <option key={def.key} value={def.key}>
+                        {def.label} ({def.key})
                       </option>
                     ))}
                   </select>
@@ -331,240 +518,121 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyRestock}
-                  className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition-colors ${
                     copiedRestock
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-zinc-900 text-white hover:bg-zinc-800'
+                      : 'bg-slate-900 text-white hover:bg-slate-800'
                   }`}
                 >
                   {copiedRestock ? (
                     <>
                       <Check className="h-4 w-4" />
-                      <span>已複製補貨 Prompt</span>
+                      <span>已複製 Prompt！</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      <span>一鍵複製補貨 Prompt</span>
+                      <Copy className="h-4 w-4" />
+                      <span>複製此補貨 Prompt</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div>
-                <div className="mb-1.5 text-xs font-medium text-zinc-500">
-                  補貨 Prompt 預覽（已內建防陳腔濫調憲法與完全相容 JSON Schema）
-                </div>
-                <pre className="foundry-scroll max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-zinc-200 bg-zinc-50 p-4 font-mono text-xs leading-relaxed text-zinc-700">
-                  {restockPrompt}
-                </pre>
-              </div>
+              <pre className="foundry-scroll max-h-[44vh] overflow-y-auto rounded-xl border-2 border-slate-300 bg-slate-950 p-4 font-mono text-[11.5px] leading-relaxed text-slate-100 whitespace-pre-wrap break-words">
+                {restockPromptText}
+              </pre>
             </div>
           )}
 
-          {/* TAB 2: IMPORT / MERGE JSON */}
+          {/* TAB 3: JSON 匯入合併 */}
           {activeTab === 'import' && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs leading-relaxed text-zinc-600">
-                  貼上外部 AI 生成的 JSON 物件（支援只包含部分槽位，也自動容錯 <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-zinc-800">```json</code> 標記）。系統會<strong>合併追加</strong>並過濾重複項，絕不覆蓋你原本的詞庫。
-                </p>
-                <div className="shrink-0">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".json,application/json"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors whitespace-nowrap"
-                  >
-                    <Upload className="h-3.5 w-3.5" />
-                    <span>從 .json 檔案載入</span>
-                  </button>
-                </div>
+              <div className="rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs text-slate-700 leading-relaxed">
+                貼上 AI 產出或先前備份的 JSON（支援純字串陣列或{' '}
+                <code className="rounded bg-white px-1 py-0.5 font-mono text-slate-900 border border-slate-200">
+                  {'{ "zh": "...", "en": "...", "note": "..." }'}
+                </code>{' '}
+                物件陣列）。系統會自動驗證格式並依中文去重合併，不會覆蓋既有詞條。
               </div>
 
               <textarea
                 value={importText}
-                onChange={(e) => {
-                  setImportText(e.target.value);
-                  if (importFeedback) setImportFeedback(null);
-                }}
+                onChange={(e) => setImportText(e.target.value)}
                 rows={10}
-                placeholder={`{\n  "wildcard": [\n    "一台只要輸入生日就會印出你上次說謊時間的便利商店影印機"\n  ],\n  "av_camera": [\n    "從超商冷凍櫃玻璃門內部往外窺視的微霧廣角鏡頭"\n  ]\n}`}
-                className="w-full rounded-xl border border-zinc-300 bg-zinc-50/50 p-3.5 font-mono text-xs leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+                placeholder={`例如：\n{\n  "av_style_2d": [\n    {\n      "zh": "粗獷沾水筆墨線搭配水彩滲色",\n      "en": "bold dip-pen ink lines with bleeding watercolor washes",\n      "note": "參考某繪本內頁"\n    }\n  ]\n}`}
+                className="w-full rounded-xl border-2 border-slate-300 bg-white p-3.5 font-mono text-xs text-slate-900 outline-none focus:border-slate-900"
               />
 
-              {importFeedback && (
-                <div
-                  className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
-                    importFeedback.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-red-200 bg-red-50 text-red-800'
-                  }`}
-                >
-                  {importFeedback.type === 'success' ? (
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  ) : (
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                  )}
-                  <span>{importFeedback.message}</span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2">
-                {importText.trim() && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImportText('');
-                      setImportFeedback(null);
-                    }}
-                    className="rounded-xl px-4 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
-                  >
-                    清空輸入框
-                  </button>
-                )}
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleMergeImport}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800 transition-colors"
                 >
                   <Upload className="h-4 w-4" />
-                  <span>驗證並合併匯入詞庫</span>
+                  <span>驗證並合併匯入</span>
                 </button>
               </div>
-            </div>
-          )}
 
-          {/* TAB 3: BROWSE & QUICK ADD/DELETE */}
-          {activeTab === 'browse' && (
-            <div className="space-y-4">
-              <div>
-                <label
-                  htmlFor="browse-slot-select"
-                  className="block text-xs font-semibold text-zinc-700 mb-1.5"
+              {importResult && (
+                <div
+                  className={`rounded-xl border-2 p-3.5 text-xs font-medium ${
+                    importResult.ok
+                      ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
+                      : 'border-red-400 bg-red-50 text-red-900'
+                  }`}
                 >
-                  選擇要檢視或編輯的槽位
-                </label>
-                <select
-                  id="browse-slot-select"
-                  value={selectedSlot}
-                  onChange={(e) => {
-                    setSelectedSlot(e.target.value as SlotKey);
-                    setEntryError(null);
-                  }}
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
-                >
-                  {ALL_SLOT_DEFINITIONS.map((slot) => (
-                    <option key={slot.key} value={slot.key}>
-                      {getSlotGroupLabel(slot.key)}（{wordbank[slot.key].length} 條）
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Add new single entry */}
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  value={newEntryText}
-                  onChange={(e) => {
-                    setNewEntryText(e.target.value);
-                    if (entryError) setEntryError(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddSingleEntry();
-                    }
-                  }}
-                  placeholder="輸入一條新的具體高密度詞條，按 Enter 或右側按鈕新增..."
-                  className="flex-1 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddSingleEntry}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>新增詞條</span>
-                </button>
-              </div>
-              {entryError && (
-                <p className="text-xs text-red-600">{entryError}</p>
-              )}
-
-              {/* Entries List */}
-              <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-zinc-50/40">
-                {wordbank[selectedSlot].map((item, idx) => (
-                  <div
-                    key={`${selectedSlot}-${idx}-${item.slice(0, 12)}`}
-                    className="flex items-start justify-between gap-3 px-4 py-2.5 hover:bg-white transition-colors"
-                  >
-                    <div className="flex items-baseline gap-2.5 min-w-0">
-                      <span className="text-[11px] font-mono text-zinc-400 tabular-nums shrink-0 w-5 text-right">
-                        {idx + 1}.
-                      </span>
-                      <span className="text-sm leading-relaxed text-zinc-800 break-words">
-                        {item}
-                      </span>
+                  {importResult.ok ? (
+                    <div className="space-y-1">
+                      <p className="font-extrabold">
+                        ✅ 匯入成功！新增 {importResult.addedCount} 筆詞條（略過{' '}
+                        {importResult.duplicateCount} 筆重複）。
+                      </p>
+                      {importResult.affectedSlots.length > 0 && (
+                        <p>
+                          更新槽位：
+                          {importResult.affectedSlots
+                            .map((k) => SLOT_DEFINITION_MAP[k]?.label ?? k)
+                            .join('、')}
+                        </p>
+                      )}
+                      {importResult.ignoredKeys.length > 0 && (
+                        <p className="text-amber-800">
+                          已忽略不相容鍵名：{importResult.ignoredKeys.join('、')}
+                        </p>
+                      )}
                     </div>
-                    <button
-                      type="button"
-                      disabled={wordbank[selectedSlot].length <= 1}
-                      onClick={() => handleDeleteEntry(selectedSlot, item)}
-                      title={
-                        wordbank[selectedSlot].length <= 1
-                          ? '每個槽位至少須保留 1 條詞彙'
-                          : '刪除此詞條'
-                      }
-                      className="rounded-md p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-400 transition-colors shrink-0"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+                  ) : (
+                    <p className="font-bold">❌ {importResult.error}</p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
-          {/* TAB 4: EXPORT & RESET */}
-          {activeTab === 'export' && (
-            <div className="space-y-6">
+          {/* TAB 4: 備份與還原預設 */}
+          {activeTab === 'backup' && (
+            <div className="space-y-5">
               <div className="space-y-3">
-                <div>
-                  <h3 className="text-sm font-bold text-zinc-900">
-                    匯出完整詞庫 JSON
-                  </h3>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    備份你目前累計的所有 {totalCount.toLocaleString()} 條詞彙，方便換裝置使用或與團隊共享。
-                  </p>
-                </div>
-
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleCopyExport}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${
                       copiedExport
                         ? 'bg-emerald-600 text-white'
-                        : 'bg-zinc-900 text-white hover:bg-zinc-800'
+                        : 'bg-slate-900 text-white hover:bg-slate-800'
                     }`}
                   >
                     {copiedExport ? (
                       <>
                         <Check className="h-4 w-4" />
-                        <span>已複製完整 JSON</span>
+                        <span>已複製完整 V2.1 JSON</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-4 w-4" />
-                        <span>複製完整 JSON</span>
+                        <span>複製完整 V2.1 JSON</span>
                       </>
                     )}
                   </button>
@@ -572,26 +640,26 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
                   <button
                     type="button"
                     onClick={handleDownloadExport}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 hover:bg-slate-100 transition-colors"
                   >
                     <Download className="h-4 w-4" />
                     <span>下載 .json 備份檔</span>
                   </button>
                 </div>
 
-                <pre className="foundry-scroll max-h-56 overflow-y-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 font-mono text-[11.5px] leading-relaxed text-zinc-600">
+                <pre className="foundry-scroll max-h-56 overflow-y-auto rounded-xl border-2 border-slate-300 bg-slate-50 p-3.5 font-mono text-[11px] leading-relaxed text-slate-700">
                   {exportedJson}
                 </pre>
               </div>
 
-              <div className="border-t border-zinc-200 pt-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50/80 p-4">
+              <div className="border-t-2 border-slate-200 pt-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border-2 border-slate-300 bg-slate-50 p-4">
                   <div>
-                    <h3 className="text-sm font-bold text-zinc-900">
-                      恢復原廠預設詞庫
+                    <h3 className="text-sm font-extrabold text-slate-900">
+                      恢復 V2.1 原廠預設詞庫
                     </h3>
-                    <p className="mt-0.5 text-xs text-zinc-500">
-                      將所有 20 個槽位還原為出廠預設的專家級詞條，會清除你自行匯入與手動新增的內容。
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      將全部 {ALL_SLOT_DEFINITIONS.length} 個槽位還原為 V2.1 出廠專家級詞庫，會清除你自行新增與匯入的詞條。
                     </p>
                   </div>
 
@@ -599,7 +667,7 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmingReset(true)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-red-300 bg-white px-4 py-2 text-xs font-extrabold text-red-700 hover:bg-red-50 transition-colors whitespace-nowrap shrink-0"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>恢復預設詞庫</span>
@@ -609,14 +677,14 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmingReset(false)}
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
                       >
                         取消
                       </button>
                       <button
                         type="button"
                         onClick={handleConfirmReset}
-                        className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                        className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-red-700"
                       >
                         確認恢復預設
                       </button>
@@ -625,9 +693,9 @@ export const WordbankModal: React.FC<WordbankModalProps> = ({
                 </div>
 
                 {resetDoneNotice && (
-                  <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                  <p className="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                     <Check className="h-4 w-4" />
-                    已成功還原為出廠預設專家詞庫。
+                    已成功還原為 V2.1 出廠預設專家詞庫。
                   </p>
                 )}
               </div>

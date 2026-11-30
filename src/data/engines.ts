@@ -1,4 +1,15 @@
-import { EngineDefinition, SlotDefinition, SlotKey } from '../types/foundry';
+import {
+  CuratedStylePreset,
+  EngineDefinition,
+  GameSubMode,
+  ImageToolTarget,
+  SlotDefinition,
+  SlotKey,
+  UiSlotKey,
+  UnblockCategory,
+  VisualStylePoolKey,
+  WildcardFusionMode,
+} from '../types/foundry';
 
 export const CORE_ENGINES: EngineDefinition[] = [
   {
@@ -155,37 +166,156 @@ export const WILDCARD_SLOT: SlotDefinition = {
   group: 'wildcard',
 };
 
-export const AV_SLOTS: SlotDefinition[] = [
+export const WILDCARD_FUSION_META: Array<{
+  id: WildcardFusionMode;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: 'literal',
+    label: '死守原物（荒謬碰撞）',
+    description: '異物必須保持原始日常材質與荒謬外型，不可魔改，強迫用因果硬圓。',
+  },
+  {
+    id: 'assimilate',
+    label: '世界觀轉譯（材質同化）',
+    description: '允許異物被世界觀的工藝、材質與制度同化轉生，但保留核心荒謬功能。',
+  },
+];
+
+export const VISUAL_STYLE_POOLS: Array<{
+  key: VisualStylePoolKey;
+  label: string;
+  shortLabel: string;
+  shortHint: string;
+}> = [
+  {
+    key: 'av_style_2d',
+    label: '2D 繪畫插畫',
+    shortLabel: '2D 繪畫插畫',
+    shortHint: '水粉厚塗、沾水筆線條、水彩滲色、蛋彩、炭筆等手工繪畫媒材',
+  },
+  {
+    key: 'av_style_print',
+    label: '平面設計與印刷版畫',
+    shortLabel: '平面印刷版畫',
+    shortHint: 'Risograph 孔版錯位、木刻版畫、銅版蝕刻、絹印海報與復古拼貼',
+  },
+  {
+    key: 'av_style_3d',
+    label: '風格化 3D／獨立遊戲',
+    shortLabel: '風格化 3D',
+    shortHint: '低多邊形復古貼圖、手繪漫反射模型、等距平面著色、賽璐珞渲染',
+  },
+  {
+    key: 'av_style_craft',
+    label: '實體手作超現實',
+    shortLabel: '實體手作',
+    shortHint: '定格黏土指紋、多層透光剪紙劇場、針氈羊毛、木偶微縮實景',
+  },
+];
+
+export const VISUAL_STYLE_POOL_SLOTS: SlotDefinition[] = VISUAL_STYLE_POOLS.map(
+  (pool) => ({
+    key: pool.key,
+    label: `視覺畫風・${pool.label}`,
+    shortHint: pool.shortHint,
+    group: 'av_style',
+    suggestEnglish: true,
+  })
+);
+
+export const AV_CORE_SLOTS: SlotDefinition[] = [
+  {
+    key: 'av_mood_atmosphere',
+    label: '感覺與意境氛圍',
+    shortHint: '決定整張畫面的情緒溫度、詩意留白與心理空氣感（如靜謐寂寥、懷舊憂傷、冷幽默懸疑）',
+    group: 'av',
+    suggestEnglish: true,
+  },
   {
     key: 'av_camera',
     label: '鏡頭與空間關係',
-    shortHint: '構圖壓迫感、光學鏡頭畸變與主客體空間距離',
+    shortHint: '構圖壓迫感、光學鏡頭畸變、風格化透視與主客體空間距離',
     group: 'av',
+    suggestEnglish: true,
   },
   {
-    key: 'av_lighting',
-    label: '光影與媒材質感',
-    shortHint: '光源物理動機、表面顆粒、潮濕度與媒材肌理',
+    key: 'av_lighting_aesthetic',
+    label: '風格化光影美感設計',
+    shortHint: '去作品名化的反寫實光影語言、硬邊切光、彩色陰影與情緒光動機',
     group: 'av',
+    suggestEnglish: true,
   },
   {
-    key: 'av_color',
-    label: '色彩張力策略',
-    shortHint: '明確的主副色面積比例與視覺衝突對比關係',
+    key: 'av_color_ratio',
+    label: '色彩面積比例策略',
+    shortHint: '明確主副色百分比分配、高張力撞色與極端低彩／點綴色控制',
     group: 'av',
+    suggestEnglish: true,
   },
   {
     key: 'av_audio',
     label: '聽覺地景與節奏',
-    shortHint: '環境底噪、物理摩擦細節、反常停頓與聲響節拍',
+    shortHint: '環境底噪、物理摩擦細節、反常停頓與聲響節拍（圖像模式會通感轉譯）',
     group: 'av',
+    suggestEnglish: true,
   },
 ];
+
+export const AV_OPTIONAL_SLOTS: SlotDefinition[] = [
+  {
+    key: 'av_target_canvas',
+    label: '用途載體（Deliverable）',
+    shortHint: '黑膠封面、獨立遊戲主視覺、印刷海報、繪本跨頁等具體成品載體（遊戲模式自動隱藏）',
+    group: 'av',
+    suggestEnglish: true,
+  },
+  {
+    key: 'av_comp_twist',
+    label: '進階構圖巧思',
+    shortHint: '畫中畫嵌套、分鏡破格、極端負空間、視線導引陷阱等進階構圖手法',
+    group: 'av',
+    suggestEnglish: true,
+  },
+];
+
+export const GAME_MECHANICS_SLOTS: SlotDefinition[] = [
+  {
+    key: 'game_verb',
+    label: '核心動詞與操作限制',
+    shortHint: '玩家每 10 秒不斷重複的關鍵操作與刻意施加的手感／輸入約束',
+    group: 'game',
+  },
+  {
+    key: 'game_rule',
+    label: '反直覺系統規則',
+    shortHint: '顛覆常規遊戲慣性的底層互動邏輯、碰撞法則或狀態反轉機制',
+    group: 'game',
+  },
+  {
+    key: 'game_loop_risk',
+    label: '資源與風險循環張力',
+    shortHint: '逼迫玩家在貪心收益與致命代價之間反覆押注的動態風險迴圈',
+    group: 'game',
+  },
+];
+
+export const UNBLOCK_CONSTRAINT_SLOT: SlotDefinition = {
+  key: 'unblock_constraint',
+  label: '破局約束牌（Oblique 干擾）',
+  shortHint: '打破慣性思維的手術刀約束，強迫既有專案從意想不到的角度翻轉',
+  group: 'unblock',
+};
 
 export const ALL_SLOT_DEFINITIONS: SlotDefinition[] = [
   ...CORE_ENGINES.flatMap((engine) => engine.slots),
   WILDCARD_SLOT,
-  ...AV_SLOTS,
+  ...AV_CORE_SLOTS,
+  ...VISUAL_STYLE_POOL_SLOTS,
+  ...AV_OPTIONAL_SLOTS,
+  ...GAME_MECHANICS_SLOTS,
+  UNBLOCK_CONSTRAINT_SLOT,
 ];
 
 export const SLOT_DEFINITION_MAP: Record<SlotKey, SlotDefinition> =
@@ -203,14 +333,14 @@ export const MEDIA_MODE_META = [
     icon: '🎨',
     title: '圖像專家模式',
     shortTitle: '圖像專家',
-    description: '底層視覺隱喻轉譯，產出專家級中英雙語生圖 Prompt 與構圖指導',
+    description: '反寫實視覺隱喻轉譯，支援 Nano Banana 與 GPT Image 2 精準適配與直出短 Prompt',
   },
   {
     id: 'game' as const,
     icon: '🕹️',
     title: '網頁遊戲 Prototype 專家模式',
     shortTitle: '網頁遊戲 Prototype',
-    description: '反推獨特核心動詞與手感，產出單檔可玩 HTML5 + Web Audio 原型',
+    description: '玩法 × 美術雙核引擎，可單碰白盒機制或雙核碰撞產出單檔可玩 HTML5 原型',
   },
   {
     id: 'concept' as const,
@@ -218,6 +348,58 @@ export const MEDIA_MODE_META = [
     title: '純概念破冰模式（未定媒介）',
     shortTitle: '純概念破冰',
     description: '專注將荒謬種子硬圓成震撼核心概念，再由 AI 診斷最適合媒介',
+  },
+];
+
+export const GAME_SUBMODE_META: Array<{
+  id: GameSubMode;
+  icon: string;
+  label: string;
+  shortDesc: string;
+}> = [
+  {
+    id: 'mechanics',
+    icon: '⚙️',
+    label: '純碰玩法機制',
+    shortDesc: '僅啟用玩法 3 槽 + Wildcard，專心打磨白盒原型與核心動詞',
+  },
+  {
+    id: 'art',
+    icon: '🎨',
+    label: '純定美術與世界觀',
+    shortDesc: '僅啟用五大敘事引擎 + 反寫實視聽公式，鎖定美術風格與世界基調',
+  },
+  {
+    id: 'hybrid',
+    icon: '🔥',
+    label: '玩法 × 美術雙核碰撞',
+    shortDesc: '同時啟用玩法 3 槽 + 視聽公式，強制產出一句話核心循環、48h Playtest 問題與手感魔改包',
+  },
+];
+
+export const IMAGE_TOOL_META: Array<{
+  id: ImageToolTarget;
+  label: string;
+  badge: string;
+  description: string;
+}> = [
+  {
+    id: 'nano_banana',
+    label: 'Nano Banana（2.1 / Pro）',
+    badge: 'Nano Banana',
+    description: '流暢藝術總監場景敘事段 + 正向媒材壓制句（禁用無效 Negative Prompt）',
+  },
+  {
+    id: 'gpt_image_2',
+    label: 'GPT Image 2（含 2.5）',
+    badge: 'GPT Image 2',
+    description: '嚴格結構順序：載體與構圖 → 環境背景 → 主體動作 → 媒材光影色彩 → 獨立一行 Constraints',
+  },
+  {
+    id: 'general',
+    label: '通用自然語言',
+    badge: '通用自然語言',
+    description: '清晰分段的跨工具反寫實自然語言美術指導',
   },
 ];
 
@@ -233,5 +415,183 @@ export const INTERACTION_MODE_META = [
     code: '模式 B',
     title: '專家底層直推',
     description: '底層自我審查並打槍平庸套路後，直接產出完整提案與初版成品（附微調方向）',
+  },
+];
+
+export const UNBLOCK_CATEGORY_META: Array<{
+  id: UnblockCategory;
+  icon: string;
+  label: string;
+  hint: string;
+  defaultExtraSlot: UiSlotKey;
+}> = [
+  {
+    id: 'visual',
+    icon: '🎨',
+    label: '視覺美術',
+    hint: '畫面太普通、不夠有記憶點、風格陷入 AI 寫實糖水味',
+    defaultExtraSlot: 'av_visual_style',
+  },
+  {
+    id: 'gameplay',
+    icon: '🕹️',
+    label: '玩法機制',
+    hint: '核心循環太無聊、缺乏張力或風險回報失衡',
+    defaultExtraSlot: 'game_rule',
+  },
+  {
+    id: 'narrative',
+    icon: '📖',
+    label: '劇情敘事',
+    hint: '情節陷入老套、角色動機不夠痛或世界觀缺乏衝突焦點',
+    defaultExtraSlot: 'av_audio',
+  },
+];
+
+export const UNBLOCK_EXTRA_SLOT_OPTIONS: Array<{
+  key: UiSlotKey;
+  label: string;
+  category: '視聽槽' | '玩法槽';
+}> = [
+  { key: 'av_mood_atmosphere', label: '感覺與意境氛圍', category: '視聽槽' },
+  { key: 'av_visual_style', label: '反寫實視覺畫風（4子池）', category: '視聽槽' },
+  { key: 'av_lighting_aesthetic', label: '風格化光影美感設計', category: '視聽槽' },
+  { key: 'av_color_ratio', label: '色彩面積比例策略', category: '視聽槽' },
+  { key: 'av_camera', label: '鏡頭與空間關係', category: '視聽槽' },
+  { key: 'av_comp_twist', label: '進階構圖巧思', category: '視聽槽' },
+  { key: 'av_audio', label: '聽覺地景與節奏', category: '視聽槽' },
+  { key: 'game_verb', label: '核心動詞與操作限制', category: '玩法槽' },
+  { key: 'game_rule', label: '反直覺系統規則', category: '玩法槽' },
+  { key: 'game_loop_risk', label: '資源與風險循環張力', category: '玩法槽' },
+];
+
+export const CURATED_STYLE_PRESETS: CuratedStylePreset[] = [
+  {
+    id: 'misty_gouache_fable',
+    name: '靜謐冷霧水粉寓言',
+    tag: '2D 水粉 · 詩意孤寂',
+    moodIndex: 0,
+    stylePool: 'av_style_2d',
+    styleIndex: 0,
+    lightingIndex: 11,
+    colorIndex: 0,
+    cameraIndex: 11,
+  },
+  {
+    id: 'warm_lamp_cobalt_book',
+    name: '暖燈藍夜獨立繪本',
+    tag: '2D 墨線水彩 · 溫柔懷舊',
+    moodIndex: 1,
+    stylePool: 'av_style_2d',
+    styleIndex: 1,
+    lightingIndex: 17,
+    colorIndex: 9,
+    cameraIndex: 9,
+  },
+  {
+    id: 'riso_quiet_melancholy',
+    name: '復古孔版寂寥詩意',
+    tag: '印刷 Risograph · 疏離感',
+    moodIndex: 3,
+    stylePool: 'av_style_print',
+    styleIndex: 0,
+    lightingIndex: 12,
+    colorIndex: 2,
+    cameraIndex: 15,
+  },
+  {
+    id: 'paper_cutout_theater',
+    name: '微縮剪紙透光劇場',
+    tag: '實體手作 · 童話懸疑',
+    moodIndex: 5,
+    stylePool: 'av_style_craft',
+    styleIndex: 1,
+    lightingIndex: 13,
+    colorIndex: 13,
+    cameraIndex: 25,
+  },
+  {
+    id: 'pastel_dusk_solitude',
+    name: '粉彩炭筆黃昏孤寂',
+    tag: '2D 粉彩 · 餘溫憂鬱',
+    moodIndex: 4,
+    stylePool: 'av_style_2d',
+    styleIndex: 2,
+    lightingIndex: 15,
+    colorIndex: 6,
+    cameraIndex: 13,
+  },
+  {
+    id: 'ligne_claire_deadpan',
+    name: '清晰線條荒誕冷幽默',
+    tag: '歐陸漫畫 · 秩序反差',
+    moodIndex: 6,
+    stylePool: 'av_style_2d',
+    styleIndex: 4,
+    lightingIndex: 4,
+    colorIndex: 12,
+    cameraIndex: 22,
+  },
+  {
+    id: 'indie_handpainted_diorama',
+    name: '手繪漫反射微縮世界',
+    tag: '風格化 3D · 沉靜探索',
+    moodIndex: 8,
+    stylePool: 'av_style_3d',
+    styleIndex: 1,
+    lightingIndex: 9,
+    colorIndex: 7,
+    cameraIndex: 22,
+  },
+  {
+    id: 'crimson_noir_suspense',
+    name: '暗房紅黑心理懸疑',
+    tag: '木刻版畫 · 極致張力',
+    moodIndex: 2,
+    stylePool: 'av_style_print',
+    styleIndex: 1,
+    lightingIndex: 2,
+    colorIndex: 11,
+    cameraIndex: 3,
+  },
+];
+
+export const WORDBANK_MODAL_GROUPS: Array<{
+  id: string;
+  title: string;
+  slotKeys: SlotKey[];
+}> = [
+  {
+    id: 'engines',
+    title: '五大核心概念引擎（15 槽）',
+    slotKeys: CORE_ENGINES.flatMap((e) => e.slots.map((s) => s.key)),
+  },
+  {
+    id: 'game',
+    title: '遊戲玩法機制引擎（3 槽）',
+    slotKeys: GAME_MECHANICS_SLOTS.map((s) => s.key),
+  },
+  {
+    id: 'interference',
+    title: '異物與破局干擾（2 槽）',
+    slotKeys: ['wildcard', 'unblock_constraint'],
+  },
+  {
+    id: 'av_styles',
+    title: '反寫實視覺畫風子池（4 槽）',
+    slotKeys: VISUAL_STYLE_POOLS.map((p) => p.key),
+  },
+  {
+    id: 'av_core',
+    title: '反寫實視聽、感覺與構圖（7 槽）',
+    slotKeys: [
+      'av_mood_atmosphere',
+      'av_camera',
+      'av_lighting_aesthetic',
+      'av_color_ratio',
+      'av_audio',
+      'av_target_canvas',
+      'av_comp_twist',
+    ],
   },
 ];
